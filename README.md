@@ -1,7 +1,7 @@
 # Integrated project control: earned value, earned schedule and earned duration
 
-[![Live demo](https://img.shields.io/badge/Live_demo-GitHub_Pages-2ea44f?logo=github)](https://josemagalan.github.io/integrated-project-control/)
-[![Tests](https://github.com/josemagalan/integrated-project-control/actions/workflows/tests.yml/badge.svg)](https://github.com/josemagalan/integrated-project-control/actions/workflows/tests.yml)
+[![Live demo](https://img.shields.io/badge/Live_demo-GitHub_Pages-2ea44f?logo=github)](https://josemagalan.github.io/project-control-lab/)
+[![Tests](https://github.com/josemagalan/project-control-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/josemagalan/project-control-lab/actions/workflows/tests.yml)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/Content-CC_BY_4.0-lightgrey.svg)](LICENSE-CONTENT.md)
 [![D3.js v7 · no build](https://img.shields.io/badge/D3.js_v7-no_build-f9a03c?logo=d3dotjs&logoColor=white)](https://d3js.org/)
@@ -19,7 +19,7 @@ All authors are members of the Los Goonies research group (Group of Organization
 
 Is a project on schedule and on budget? Comparing what has been spent with what was planned is misleading: you also need to know how much work has been done. This interactive tool explains, step by step and in Spanish or English, the three methods of integrated project control — **earned value (EVM)**, **earned schedule (ES)** and **earned duration (EDM)** — on the same editable project, shows how their indicators and forecasts evolve over time, and lets students practise the calculations with graded exercises.
 
-It runs entirely in the browser, with no build step and no server: open `index.html` or use the [live demo](https://josemagalan.github.io/integrated-project-control/).
+It runs entirely in the browser, with no build step and no server: open `index.html` or use the [live demo](https://josemagalan.github.io/project-control-lab/).
 
 ## Methods
 

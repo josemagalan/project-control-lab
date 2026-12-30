@@ -26,7 +26,7 @@
   const N = isNode ? require('./narration.js') : root.PCNarration;
   const I = isNode ? require('./i18n.js') : root.PCI18n;
 
-  const APP = 'https://josemagalan.github.io/integrated-project-control/';
+  const APP = 'https://josemagalan.github.io/project-control-lab/';
   const LEVELS = ['easy', 'medium', 'hard'];
   const MAX_TRIES = 4000;
 

@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
 
-  const REPO = 'https://github.com/josemagalan/integrated-project-control';
+  const REPO = 'https://github.com/josemagalan/project-control-lab';
 
   const authors = [
     { name: 'José Manuel Galán', aff: [1] },

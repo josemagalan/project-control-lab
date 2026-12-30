@@ -1,5 +1,5 @@
 {
-  "name": "control-integrado-proyectos",
+  "name": "project-control-lab",
   "version": "0.1.0",
   "private": true,
   "description": "Interactive teaching tool (D3.js) for integrated project control: earned value, earned schedule and earned duration",
