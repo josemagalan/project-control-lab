@@ -16,13 +16,17 @@
         <span data-i18n="brand">Control integrado de proyectos</span>
       </a>
       <nav class="modnav" aria-label="Módulos" id="modnav">
-        <a href="#v=start" data-v="start" data-i18n="modStartTitle">¿Cómo va el proyecto?</a>
-        <a href="#v=evm" data-v="evm" data-i18n="modEvmTitle">Valor ganado</a>
-        <a href="#v=es" data-v="es" data-i18n="modEsTitle">Programación ganada</a>
-        <a href="#v=edm" data-v="edm" data-i18n="modEdmTitle">Duración ganada</a>
-        <a href="#v=compare" data-v="compare" data-i18n="modCompareTitle">Comparativa</a>
-        <a href="#v=practice" data-v="practice" data-i18n="modPracticeTitle">Práctica</a>
-        <a href="#v=adv" data-v="adv" class="nav-adv" data-i18n="modAdvTitle">Para profundizar</a>
+        <a href="#v=start" data-v="start" data-i18n="navStart"></a>
+        <a href="#v=plan" data-v="plan" data-i18n="navPlan"></a>
+        <a href="#v=measure" data-v="measure" data-i18n="navMeasure"></a>
+        <a href="#v=evm" data-v="evm" data-i18n="navEvm"></a>
+        <a href="#v=es" data-v="es" data-i18n="navEs"></a>
+        <a href="#v=edm" data-v="edm" data-i18n="navEdm"></a>
+        <a href="#v=forecast" data-v="forecast" data-i18n="navForecast"></a>
+        <a href="#v=path" data-v="path" data-i18n="navPath"></a>
+        <a href="#v=decide" data-v="decide" data-i18n="navDecide"></a>
+        <a href="#v=compare" data-v="compare" data-i18n="navCompare"></a>
+        <a href="#v=practice" data-v="practice" data-i18n="navPractice"></a>
       </nav>
       <div class="lang" role="group" aria-label="Idioma / Language">
         <button type="button" data-lang="es" aria-pressed="true">ES</button>
@@ -36,20 +40,29 @@
         <h1 data-i18n="homeTitle">Control integrado de proyectos</h1>
         <p class="lead" data-i18n="homeLead"></p>
       </section>
+      <h2 class="home-group" data-i18n="homeG1"></h2>
       <div class="mod-grid">
         <a class="mod-card" data-v="start" href="#v=start" style="--k: var(--c-ac)"><span class="mod-key"></span><h2 data-i18n="modStartTitle"></h2><p data-i18n="modStartSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
+        <a class="mod-card" data-v="plan" href="#v=plan" style="--k: var(--c-plan)"><span class="mod-key"></span><h2 data-i18n="modPlanTitle"></h2><p data-i18n="modPlanSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
+        <a class="mod-card" data-v="measure" href="#v=measure" style="--k: var(--c-evm)"><span class="mod-key"></span><h2 data-i18n="modMeasureTitle"></h2><p data-i18n="modMeasureSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
+      </div>
+      <h2 class="home-group" data-i18n="homeG2"></h2>
+      <div class="mod-grid">
         <a class="mod-card" data-v="evm" href="#v=evm" style="--k: var(--c-evm)"><span class="mod-key"></span><h2 data-i18n="modEvmTitle"></h2><p data-i18n="modEvmSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
         <a class="mod-card" data-v="es" href="#v=es" style="--k: var(--c-es)"><span class="mod-key"></span><h2 data-i18n="modEsTitle"></h2><p data-i18n="modEsSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
         <a class="mod-card" data-v="edm" href="#v=edm" style="--k: var(--c-edm)"><span class="mod-key"></span><h2 data-i18n="modEdmTitle"></h2><p data-i18n="modEdmSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
+      </div>
+      <h2 class="home-group" data-i18n="homeG3"></h2>
+      <div class="mod-grid">
+        <a class="mod-card" data-v="forecast" href="#v=forecast" style="--k: var(--c-jacob)"><span class="mod-key"></span><h2 data-i18n="modForecastTitle"></h2><p data-i18n="modForecastSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
+        <a class="mod-card" data-v="path" href="#v=path" style="--k: var(--c-ac)"><span class="mod-key"></span><h2 data-i18n="modPathTitle"></h2><p data-i18n="modPathSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
+        <a class="mod-card" data-v="decide" href="#v=decide" style="--k: var(--c-es)"><span class="mod-key"></span><h2 data-i18n="modDecideTitle"></h2><p data-i18n="modDecideSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
+      </div>
+      <h2 class="home-group" data-i18n="homeG4"></h2>
+      <div class="mod-grid two">
         <a class="mod-card" data-v="compare" href="#v=compare" style="--k: var(--c-plan)"><span class="mod-key"></span><h2 data-i18n="modCompareTitle"></h2><p data-i18n="modCompareSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
         <a class="mod-card" data-v="practice" href="#v=practice" style="--k: var(--ink)"><span class="mod-key"></span><h2 data-i18n="modPracticeTitle"></h2><p data-i18n="modPracticeSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
       </div>
-      <section class="adv-home" aria-labelledby="advHomeTitle">
-        <h2 id="advHomeTitle" data-i18n="homeAdvTitle">Cuando domines lo básico</h2>
-        <div class="mod-grid">
-          <a class="mod-card mod-adv" data-v="adv" href="#v=adv" style="--k: var(--muted)"><span class="mod-key"></span><h2 data-i18n="modAdvTitle"></h2><p data-i18n="modAdvSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        </div>
-      </section>
       <section class="card how">
         <h2 data-i18n="homeHowTitle">Cómo se usa</h2>
         <ol>
@@ -77,6 +90,51 @@
         <p class="lead" data-i18n="modStartLead"></p>
       </section>
       <div id="startBody"></div>
+    </main>
+
+    <main id="planView" hidden>
+      <section class="hero">
+        <p class="eyebrow" data-i18n="eyebrow">Herramienta docente</p>
+        <h1 data-i18n="modPlanTitle"></h1>
+        <p class="lead" data-i18n="modPlanLead"></p>
+      </section>
+      <div id="planBody"></div>
+    </main>
+
+    <main id="measureView" hidden>
+      <section class="hero">
+        <p class="eyebrow" data-i18n="eyebrow">Herramienta docente</p>
+        <h1 data-i18n="modMeasureTitle"></h1>
+        <p class="lead" data-i18n="modMeasureLead"></p>
+      </section>
+      <div id="measureBody"></div>
+    </main>
+
+    <main id="forecastView" hidden>
+      <section class="hero">
+        <p class="eyebrow" data-i18n="eyebrow">Herramienta docente</p>
+        <h1 data-i18n="modForecastTitle"></h1>
+        <p class="lead" data-i18n="modForecastLead"></p>
+      </section>
+      <div id="forecastBody"></div>
+    </main>
+
+    <main id="pathView" hidden>
+      <section class="hero">
+        <p class="eyebrow" data-i18n="eyebrow">Herramienta docente</p>
+        <h1 data-i18n="modPathTitle"></h1>
+        <p class="lead" data-i18n="modPathLead"></p>
+      </section>
+      <div id="pathBody"></div>
+    </main>
+
+    <main id="decideView" hidden>
+      <section class="hero">
+        <p class="eyebrow" data-i18n="eyebrow">Herramienta docente</p>
+        <h1 data-i18n="modDecideTitle"></h1>
+        <p class="lead" data-i18n="modDecideLead"></p>
+      </section>
+      <div id="decideBody"></div>
     </main>
 
     <main id="practiceView" hidden>
@@ -203,6 +261,7 @@
         <li>Lipke, W. (2004). Connecting earned value to the schedule. <em>The Measurable News</em>, Winter.</li>
         <li>Vandevoorde, S., &amp; Vanhoucke, M. (2006). A comparison of different project duration forecasting methods using earned value metrics. <em>International Journal of Project Management</em>, 24(4), 289–302.</li>
         <li>Khamooshi, H., &amp; Golafshani, H. (2014). EDM: Earned Duration Management, a new approach to schedule performance management and measurement. <em>International Journal of Project Management</em>, 32(6), 1019–1041.</li>
+        <li>Henderson, K., &amp; Zwikael, O. (2008). Does project performance stability exist? A re-examination of CPI and evaluation of SPI(t) stability. <em>CrossTalk</em>, 21(4), 7–13.</li>
         <li>Project Management Institute (2019). <em>The Standard for Earned Value Management</em>. PMI.</li>
       </ol>
     </section>
@@ -222,6 +281,12 @@
   <script src="js/core/project.js"></script>
   <script src="js/ui/editor.js"></script>
   <script src="js/modules/ui-kit.js"></script>
+  <script src="js/core/network.js"></script>
+  <script src="js/core/measure.js"></script>
+  <script src="js/modules/lab-kit.js"></script>
+  <script src="js/modules/lab-text.js"></script>
+  <script src="js/modules/plan.js"></script>
+  <script src="js/modules/measure.js"></script>
   <script src="js/core/start.js"></script>
   <script src="js/modules/start-text.js"></script>
   <script src="js/modules/start.js"></script>
@@ -237,6 +302,9 @@
   <script src="js/core/advanced.js"></script>
   <script src="js/modules/advanced-text.js"></script>
   <script src="js/modules/advanced.js"></script>
+  <script src="js/modules/forecast.js"></script>
+  <script src="js/modules/path.js"></script>
+  <script src="js/modules/decide.js"></script>
   <script src="js/modules/compare.js"></script>
   <script src="js/about.js"></script>
   <script src="js/moodle.js"></script>

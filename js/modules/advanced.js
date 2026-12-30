@@ -72,7 +72,13 @@
   }
 
   function create(container, ctx) {
-    // ctx: { t, lang(), onChange() }
+    // ctx: { t, lang(), onChange(), sections?: [n…], first?: número del primer apartado, scenario?: controles
+    // del escenario junto al laboratorio }. Sin sections se dibuja el módulo completo.
+    const wanted = ctx.sections || [1, 2, 3, 4, 5];
+    const put = (n, title, children) => {
+      const i = wanted.indexOf(n);
+      if (i >= 0) container.append(K.step((ctx.first || 1) + i, title, children));
+    };
     let focusId = null;
     const change = (c, id) => { Object.assign(S, c); focusId = id || null; ctx.onChange(); render(); };
 
@@ -124,7 +130,7 @@
 
       const intro = K.el('section', 'card');
       intro.append(K.p(L.intro), K.p(L.goals));
-      container.append(intro);
+      if (!ctx.sections) container.append(intro);
 
       // ---- 1. Precisión de las previsiones
       const p1 = projectFor(S.e1);
@@ -201,7 +207,7 @@
           });
         });
       }
-      container.append(K.step(1, L.s1, s1));
+      put(1, L.s1, s1);
 
       // ---- 2. Camino crítico
       const sc = A.criticalScenario(S.d, S.s);
@@ -235,7 +241,7 @@
       if (late <= 0) msg = fill(L.onTime, { rd: sc.RD });
       else if (m2.SPIt !== null && m2.SPIt >= 0.995) msg = fill(L.trap, { rd: sc.RD, late: L.weeksN(late) });
       else msg = fill(L.seen, { v: n3(m2.SPIt) });
-      container.append(K.step(2, L.s2, [
+      put(2, L.s2, [
         K.p(L.s2a),
         netDiagram(L, sc),
         (() => { const w = K.el('div', 'table-wrap'); w.append(net); return w; })(),
@@ -251,7 +257,7 @@
         leg2, c2,
         K.p(L.s2b),
         think(L, L.q2, L.a2),
-      ]));
+      ]);
       charts.push(() => {
         root.PCGantt.render(g2, { project: sc.project, AT: cat, xMax: Math.max(sc.RD, sc.PD) + 1, lang, t, fmt: F, ariaLabel: L.s2 });
         const ms = []; for (let q = 1; q <= sc.RD; q++) ms.push(E.metricsAt(sc.project, q));
@@ -280,6 +286,12 @@
         K.p(fill(L.labA, { d: L.weeksN(sc.delay), s: L.weeksN(sc.speed) })),
       ];
       const ctlx = K.el('div', 'controls adv-controls');
+      if (ctx.scenario) {
+        ctlx.append(
+          range('advD', L.delay, S.d, LIM.delay[0], LIM.delay[1], L.weeksN, (v) => change({ d: v, x: null }, 'advD')),
+          range('advS', L.speed, S.s, LIM.speed[0], LIM.speed[1], L.weeksN, (v) => change({ s: v, x: null }, 'advS')),
+        );
+      }
       ctlx.append(range('advXat', L.labWeek, xat, 1, sc.RD - 1, (v) => `AT = ${v}`, (v) => change({ xat: v, x: null }, 'advXat')));
       lab.push(ctlx, K.p(fill(L.labStatus, { at: xat, spit: n3(mx.SPIt), rd: sc.RD, pd: sc.PD }), 'step-p adv-status'));
       const fs = K.el('fieldset', 'pr-choice adv-lab');
@@ -332,7 +344,7 @@
       }
       // La pregunta da una pista del resultado: solo aparece después de elegir.
       if (S.x !== null) lab.push(think(L, L.q5, L.a5));
-      container.append(K.step(3, L.s3lab, lab));
+      put(3, L.s3lab, lab);
 
       // ---- 4. Factor P
       const p3 = projectFor(S.e3);
@@ -361,7 +373,7 @@
       const tw3 = K.el('div', 'table-wrap'); tw3.append(pt);
       const c3 = K.chartBox();
       const pTxt = pf.P === null ? '' : pf.P > 0.995 ? L.p1 : fill(L.pLow, { p: n3(pf.P), a: money(tot.ahead), b: money(tot.behind) });
-      container.append(K.step(4, L.s3, [
+      put(4, L.s3, [
         K.p(L.s3a),
         K.formulas(L.s3f, pf.P === null ? null : `ES = ${n2(pf.ES)}  →  P = ${money(tot.matched)}/${money(tot.pvEs)} = ${n3(pf.P)}`),
         ctl3,
@@ -370,7 +382,7 @@
         c3,
         K.p(L.s3b),
         think(L, L.q3, L.a3),
-      ]));
+      ]);
       charts.push(() => {
         const ser = A.pFactorSeries(p3);
         const vals = ser.map((r) => r.P).filter((v) => v !== null);
@@ -394,13 +406,13 @@
         li.append(a);
         refs.append(li);
       }
-      container.append(K.step(5, L.s4, [
+      put(5, L.s4, [
         K.p(L.s4a),
         K.list(L.s4list),
         think(L, L.q4, L.a4),
         K.el('h3', 'step-sub', L.s4refs),
         refs,
-      ]));
+      ]);
 
       for (const draw of charts) draw();
       if (focusId) { const n = document.getElementById(focusId); if (n) n.focus(); focusId = null; }

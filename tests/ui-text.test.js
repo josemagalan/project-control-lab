@@ -64,3 +64,13 @@ test('siglas: equivalencias castellanas solo en español', () => {
   assert.equal(I.acr('en', 'PV'), 'PV');
   assert.equal(I.acr('es', 'TCPI'), 'TCPI');
 });
+
+test('textos de los módulos nuevos: misma estructura en los dos idiomas y ningún texto vacío', () => {
+  const { TEXT } = require('../js/modules/lab-text.js');
+  const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, `${p}${k}.`) : [[p + k, v]]));
+  const es = flat(TEXT.es); const en = flat(TEXT.en);
+  assert.deepEqual(en.map((x) => x[0]), es.map((x) => x[0]));
+  const holes = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+  es.forEach(([k, v], i) => { assert.ok(v && en[i][1], k); assert.equal(holes(en[i][1]), holes(v), k); });
+  for (const e of X.examples) assert.ok(TEXT.es.forecast.lessons[e.id], e.id);
+});

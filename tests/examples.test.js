@@ -5,7 +5,7 @@ const E = require('../js/core/engine.js');
 const X = require('../js/core/examples.js');
 
 test('los ejemplos son válidos y tienen textos en ES y EN', () => {
-  assert.equal(X.examples.length, 3);
+  assert.equal(X.examples.length, 5);
   for (const p of X.examples) {
     assert.deepEqual(E.validateProject(p), [], p.id);
     for (const field of ['name', 'description', 'lesson']) {

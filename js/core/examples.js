@@ -4,7 +4,9 @@
  * Cada actividad describe su plan (start, duration, budget) y cómo se ejecutó en realidad
  * (actual: start, duration, costFactor). buildExample() lo convierte en la serie de avance por
  * periodo que usa el motor: % completado acumulado lineal durante la ejecución real y coste
- * real repartido por igual entre los periodos trabajados.
+ * real repartido por igual entre los periodos trabajados. Si actual.pc y actual.ac están definidos,
+ * son la serie de avance acumulado y de coste por periodo desde su inicio real (avance no lineal).
+ * pred (opcional): actividades que deben terminar antes. Lo usan los módulos con precedencias.
  */
 (function (root) {
   'use strict';
@@ -18,13 +20,27 @@
     const { start, duration, costFactor } = def.actual;
     const pc = [];
     const ac = [];
+    if (def.actual.pc) {
+      for (let t = 1; t <= periods; t++) {
+        const k = t - start;
+        pc.push(k <= 0 ? 0 : def.actual.pc[Math.min(k, duration) - 1]);
+        ac.push(k > 0 && k <= duration ? def.actual.ac[k - 1] : 0);
+      }
+      return out(def, pc, ac);
+    }
     const perPeriodCost = (def.budget * costFactor) / duration;
     for (let t = 1; t <= periods; t++) {
       const worked = Math.min(Math.max(t - start, 0), duration);
       pc.push(worked / duration);
       ac.push(t > start && t <= start + duration ? Math.round(perPeriodCost) : 0);
     }
-    return { id: def.id, name: def.name, start: def.start, duration: def.duration, budget: def.budget, pc, ac };
+    return out(def, pc, ac);
+  }
+
+  function out(def, pc, ac) {
+    const a = { id: def.id, name: def.name, start: def.start, duration: def.duration, budget: def.budget, pc, ac };
+    if (def.pred) a.pred = def.pred;
+    return a;
   }
 
   function buildExample(def) {
@@ -53,12 +69,12 @@
         en: 'Watch SPI in weeks 10 to 13: it returns to 1 at completion even though the project ends 3 weeks late. The earned schedule SPI(t) does not have that flaw.',
       },
       activities: [
-        { id: 'A', name: { es: 'Diseño', en: 'Design' }, start: 0, duration: 2, budget: 4000, actual: { start: 0, duration: 3, costFactor: 1.1 } },
-        { id: 'B', name: { es: 'Demolición', en: 'Demolition' }, start: 2, duration: 1, budget: 2000, actual: { start: 3, duration: 1, costFactor: 1.0 } },
-        { id: 'C', name: { es: 'Instalaciones', en: 'Building services' }, start: 3, duration: 3, budget: 9000, actual: { start: 4, duration: 4, costFactor: 1.15 } },
-        { id: 'D', name: { es: 'Tabiquería', en: 'Partitions' }, start: 3, duration: 4, budget: 6000, actual: { start: 4, duration: 5, costFactor: 1.05 } },
-        { id: 'E', name: { es: 'Acabados', en: 'Finishes' }, start: 7, duration: 2, budget: 5000, actual: { start: 9, duration: 3, costFactor: 1.1 } },
-        { id: 'F', name: { es: 'Mobiliario', en: 'Furniture' }, start: 9, duration: 1, budget: 4000, actual: { start: 12, duration: 1, costFactor: 1.0 } },
+        { id: 'A', pred: [], name: { es: 'Diseño', en: 'Design' }, start: 0, duration: 2, budget: 4000, actual: { start: 0, duration: 3, costFactor: 1.1 } },
+        { id: 'B', pred: ['A'], name: { es: 'Demolición', en: 'Demolition' }, start: 2, duration: 1, budget: 2000, actual: { start: 3, duration: 1, costFactor: 1.0 } },
+        { id: 'C', pred: ['B'], name: { es: 'Instalaciones', en: 'Building services' }, start: 3, duration: 3, budget: 9000, actual: { start: 4, duration: 4, costFactor: 1.15 } },
+        { id: 'D', pred: ['B'], name: { es: 'Tabiquería', en: 'Partitions' }, start: 3, duration: 4, budget: 6000, actual: { start: 4, duration: 5, costFactor: 1.05 } },
+        { id: 'E', pred: ['C', 'D'], name: { es: 'Acabados', en: 'Finishes' }, start: 7, duration: 2, budget: 5000, actual: { start: 9, duration: 3, costFactor: 1.1 } },
+        { id: 'F', pred: ['E'], name: { es: 'Mobiliario', en: 'Furniture' }, start: 9, duration: 1, budget: 4000, actual: { start: 12, duration: 1, costFactor: 1.0 } },
       ],
     },
     {
@@ -99,6 +115,50 @@
         { id: 'D', name: { es: 'Señalización y seguridad', en: 'Signage and safety' }, start: 3, duration: 4, budget: 700, actual: { start: 5, duration: 5, costFactor: 1.1 } },
         { id: 'E', name: { es: 'Formación del personal', en: 'Staff training' }, start: 4, duration: 4, budget: 500, actual: { start: 6, duration: 5, costFactor: 1.0 } },
         { id: 'F', name: { es: 'Recepción y entrega', en: 'Acceptance and handover' }, start: 8, duration: 1, budget: 1400, actual: { start: 11, duration: 1, costFactor: 1.0 } },
+      ],
+    },
+    {
+      id: 'nave',
+      name: { es: 'Nave pequeña', en: 'Small industrial unit' },
+      description: {
+        es: 'Cuatro actividades, 9 semanas y 28.000 € de presupuesto. La cimentación se retrasa, la fabricación sale cara y el proyecto termina en la semana 11.',
+        en: 'Four activities, 9 weeks and a €28,000 budget. Foundations run late, off-site fabrication overruns and the project ends in week 11.',
+      },
+      lesson: {
+        es: 'En la semana 4 se han gastado 1.500 € menos de lo previsto y, sin embargo, el trabajo va tarde (SPI = 0,73) y sale caro (CPI = 0,80).',
+        en: 'In week 4 spending is €1,500 below plan and yet the work is late (SPI = 0.73) and over cost (CPI = 0.80).',
+      },
+      activities: [
+        { id: 'A', pred: [], name: { es: 'Cimentación', en: 'Foundations' }, start: 0, duration: 3, budget: 3000, actual: { start: 0, duration: 4, costFactor: 1.2 } },
+        { id: 'B', pred: ['A'], name: { es: 'Estructura', en: 'Structure' }, start: 3, duration: 4, budget: 6000, actual: { start: 4, duration: 5, costFactor: 1.1 } },
+        { id: 'C', pred: [], name: { es: 'Fabricación en taller', en: 'Off-site fabrication' }, start: 0, duration: 5, budget: 15000, actual: { start: 0, duration: 6, pc: [0.15, 0.3, 0.45, 0.6, 0.8, 1], ac: [2850, 2850, 2850, 2850, 3300, 3300] } },
+        { id: 'D', pred: ['B', 'C'], name: { es: 'Montaje y acabados', en: 'Assembly and finishes' }, start: 7, duration: 2, budget: 4000, actual: { start: 9, duration: 2, costFactor: 1.05 } },
+      ],
+    },
+    {
+      id: 'electrona',
+      periodUnit: 'day',
+      name: { es: 'Electrona, primer lote de XYZ', en: 'Electrona, first batch of XYZ' },
+      description: {
+        es: 'Once actividades, 17 días y 56.000 € de presupuesto. La fabricación de Y y la de X se alargan y el lote termina el día 19.',
+        en: 'Eleven activities, 17 days and a €56,000 budget. Manufacturing Y and X takes longer and the batch is finished on day 19.',
+      },
+      lesson: {
+        es: 'Hay dos ramas retrasadas, la de Y (crítica) y la de X (con holgura). Los índices ven el retraso total, pero no cuál de las dos mueve la entrega.',
+        en: 'Two branches are late: Y (critical) and X (with float). The indices see the overall delay, but not which of the two moves the delivery.',
+      },
+      activities: [
+        { id: 'A', pred: [], name: { es: 'Materiales de X e Y', en: 'Materials for X and Y' }, start: 0, duration: 3, budget: 6000, actual: { start: 0, duration: 4, costFactor: 1 } },
+        { id: 'B', pred: [], name: { es: 'Puesta a punto', en: 'Machine set-up' }, start: 0, duration: 1, budget: 1500, actual: { start: 0, duration: 1, costFactor: 1 } },
+        { id: 'C', pred: [], name: { es: 'Materiales de Z', en: 'Materials for Z' }, start: 0, duration: 2, budget: 3000, actual: { start: 0, duration: 2, costFactor: 0.9 } },
+        { id: 'D', pred: ['A', 'B'], name: { es: 'Fabricar Y', en: 'Make Y' }, start: 3, duration: 7, budget: 14000, actual: { start: 4, duration: 8, costFactor: 1.15 } },
+        { id: 'E', pred: ['B', 'C'], name: { es: 'Fabricar Z', en: 'Make Z' }, start: 2, duration: 5, budget: 7500, actual: { start: 2, duration: 5, costFactor: 0.95 } },
+        { id: 'F', pred: ['A', 'B'], name: { es: 'Fabricar X', en: 'Make X' }, start: 3, duration: 6, budget: 9000, actual: { start: 4, duration: 9, costFactor: 1.3 } },
+        { id: 'G', pred: ['F'], name: { es: 'Transportar X', en: 'Move X' }, start: 9, duration: 1, budget: 500, actual: { start: 13, duration: 1, costFactor: 1 } },
+        { id: 'H', pred: ['D', 'E'], name: { es: 'Ensamblar YZ', en: 'Assemble YZ' }, start: 10, duration: 2, budget: 5000, actual: { start: 12, duration: 2, costFactor: 1.05 } },
+        { id: 'I', pred: ['H'], name: { es: 'Transportar YZ', en: 'Move YZ' }, start: 12, duration: 1, budget: 500, actual: { start: 14, duration: 1, costFactor: 1 } },
+        { id: 'J', pred: ['G', 'I'], name: { es: 'Ensamblar XYZ', en: 'Assemble XYZ' }, start: 13, duration: 3, budget: 7500, actual: { start: 15, duration: 3, costFactor: 1 } },
+        { id: 'K', pred: ['J'], name: { es: 'Envasar', en: 'Pack' }, start: 16, duration: 1, budget: 1500, actual: { start: 18, duration: 1, costFactor: 1 } },
       ],
     },
   ];

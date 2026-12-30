@@ -51,7 +51,7 @@
       row.append('text').attr('class', 'gantt-name').attr('x', -10).attr('y', 15).attr('text-anchor', 'end')
         .text(W < 560 || a.name[lang] === a.id ? a.id : `${a.id} · ${a.name[lang]}`);
       const pc = root.PCEngine.pcAt(a, AT);
-      row.append('rect').attr('class', 'gantt-plan').attr('x', x(a.start)).attr('y', 5)
+      row.append('rect').attr('class', `gantt-plan${opts.critical && opts.critical(a.id) ? ' gantt-crit' : ''}`).attr('x', x(a.start)).attr('y', 5)
         .attr('width', x(a.start + a.duration) - x(a.start)).attr('height', 14).attr('rx', 3);
       if (pc > 0 && !opts.planOnly) {
         row.append('rect').attr('class', 'gantt-done').attr('x', x(a.start)).attr('y', 5)
@@ -63,7 +63,7 @@
           .attr('height', 4).attr('rx', 2).style('fill', 'var(--ink)').style('opacity', 0.7);
       }
       row.append('text').attr('class', 'gantt-pct').attr('x', x(a.start + a.duration) + 6).attr('y', 16)
-        .text(fmt.pct(lang, pc));
+        .text(opts.hidePct ? (opts.critical && opts.critical(a.id) ? '★' : '') : fmt.pct(lang, pc));
       // En la práctica el tooltip no da EV ni ED: son respuestas del ejercicio.
       const rows = () => [
         { label: t('plannedWeeks', { a: a.start + 1, b: a.start + a.duration }), value: '' },
@@ -81,8 +81,10 @@
         .on('pointerleave blur', () => tip.hide());
     });
 
-    g.append('line').attr('class', 'at-line').attr('x1', x(AT)).attr('x2', x(AT)).attr('y1', -6).attr('y2', ih);
-    g.append('text').attr('class', 'at-label').attr('x', x(AT)).attr('y', -8).attr('text-anchor', 'middle').text(`AT = ${AT}`);
+    if (AT > 0) {
+      g.append('line').attr('class', 'at-line').attr('x1', x(AT)).attr('x2', x(AT)).attr('y1', -6).attr('y2', ih);
+      g.append('text').attr('class', 'at-label').attr('x', x(AT)).attr('y', -8).attr('text-anchor', 'middle').text(`AT = ${AT}`);
+    }
     const PD = root.PCEngine.plannedDuration(project);
     if (PD !== AT) {
       g.append('line').attr('class', 'ref').attr('x1', x(PD)).attr('x2', x(PD)).attr('y1', 0).attr('y2', ih);

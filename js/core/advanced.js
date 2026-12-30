@@ -13,12 +13,13 @@
   const E = root.PCEngine || require('./engine.js');
   const X = root.PCExamples || require('./examples.js');
 
-  // Métodos de previsión de la duración (PF = índice de plazo de cada método).
+  // Métodos de previsión de la duración. pick: factor = índice de plazo de cada método (el ritmo
+  // sigue igual). plan: factor 1 (lo que falta se hace según el plan).
   const METHODS = [
-    { key: 'pv', pick: (d) => d.pv.spi },
-    { key: 'ed', pick: (d) => d.ed.spi },
-    { key: 'es', pick: (d) => d.es.spi },
-    { key: 'edm', pick: (d) => d.edm.dpi },
+    { key: 'pv', pick: (d) => d.pv.spi, plan: (d) => d.pv.pf1 },
+    { key: 'ed', pick: (d) => d.ed.spi, plan: (d) => d.ed.pf1 },
+    { key: 'es', pick: (d) => d.es.spi, plan: (d) => d.es.pf1 },
+    { key: 'edm', pick: (d) => d.edm.dpi, plan: (d) => d.edm.pf1 },
   ];
   // Fases por porcentaje completado (EV/BAC).
   const STAGES = [
@@ -33,7 +34,7 @@
    * (AT = 1..RD−1) y su media por fase y total. Requiere historial hasta el final (RD conocido).
    * → { RD, PD, rows: [{ AT, pc, stage, f: {pv,…}, err: {pv,…} }], mape: { early|middle|late|all: {pv,…} } }
    */
-  function forecastErrors(project) {
+  function forecastErrors(project, factor = 'index') {
     const RD = E.actualDuration(project);
     if (!project.historyKnown || RD === null || RD < 2) return null;
     const PD = E.plannedDuration(project);
@@ -42,7 +43,7 @@
       const m = E.metricsAt(project, AT);
       const f = {}; const err = {}; const sgn = {};
       for (const meth of METHODS) {
-        const v = meth.pick(m.durationEAC);
+        const v = (factor === 'plan' ? meth.plan : meth.pick)(m.durationEAC);
         f[meth.key] = v === null || !Number.isFinite(v) ? null : v;
         sgn[meth.key] = f[meth.key] === null ? null : ((f[meth.key] - RD) / RD) * 100;
         err[meth.key] = sgn[meth.key] === null ? null : Math.abs(sgn[meth.key]);

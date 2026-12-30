@@ -25,15 +25,21 @@ It runs entirely in the browser, with no build step and no server: open `index.h
 
 | Module | What it covers |
 | --- | --- |
-| Earned value (EVM) | PV, EV and AC at the status date; SV and CV; CPI, SPI and CSI with a traffic light and a CPI–SPI quadrant; EAC with three performance factors, ETC, VAC, TCPI (including the budget-exhausted case) and EAC(t); why SPI tends to 1 at the end of a late project |
-| Earned schedule (ES) | Lipke’s earned schedule: the period C, the interpolation of ES on the PV curve, SV(t), SPI(t) and IEAC(t) with three performance factors |
-| Earned duration (EDM) | Khamooshi and Golafshani’s TPD, TED, ED(t), EDI and DPI, EDAC(t), and a side-by-side comparison of the duration forecasts of the PV method, Jacob’s earned duration, ES and EDM |
-| Comparison over time | All indicators and forecasts week by week for three example projects, with the step-by-step calculation at each status date and the error of each forecast against the actual duration |
-| Going further (advanced) | A separate module for students who already master the basics: which duration forecast is most accurate at each project stage and whether it errs on the optimistic or pessimistic side, a critical-path scenario where aggregate indices hide a delay, a decision lab (where to spend to recover a week), Lipke’s P-factor (schedule adherence), and an introduction to project control under uncertainty with further reading |
+| How is the project doing? | Three sites with the same plan and the same spending in three different situations: why spending against plan says nothing without earned value |
+| Baseline | From the activity table (duration, budget, precedences) to the calendar, the early and late S-curves and the reserves |
+| Measuring progress | The same work under five measurement rules, the effect of optimistic reporting and of level of effort |
+| Earned value (EVM) | PV, EV and AC; SV and CV; CPI, SPI and CSI; EAC, ETC, VAC, TCPI and EAC(t); why SPI tends to 1 at the end of a late project |
+| Earned schedule (ES) | Lipke’s ES, SV(t), SPI(t) and IEAC(t) |
+| Earned duration (EDM) | Khamooshi and Golafshani’s TPD, TED, ED(t), EDI and DPI, and a comparison of the duration forecasts |
+| Forecast | Final cost and duration depending on the assumption about the remaining work, how each forecast evolves and its error by project stage |
+| Locate the problem | The network recomputed at the status date (forecast finish, remaining float, current critical path), buffer consumption, a scenario where indices hide a delay, Lipke’s P-factor and control under uncertainty |
+| Decide | Where to spend to recover a week; a scope change handled quietly, approved with a new baseline, or hidden with a rubber baseline |
+| Comparison over time | All indicators and forecasts period by period for the example projects |
+| Practice | Random graded exercises |
 
 ## Features
 
-- **One shared, editable project:** a draggable Gantt chart (start, duration, % complete and status date) and an editable cut-off table at the top of every module. Three invented example projects with a full weekly history, or your own project; days, weeks or months. Everything is saved in the URL, ready to project in class or share.
+- **One shared, editable project:** a draggable Gantt chart (start, duration, % complete and status date) and an editable cut-off table at the top of every module. Five invented example projects with a full weekly history, or your own project; days, weeks or months. Everything is saved in the URL, ready to project in class or share.
 - **Step-by-step explanations** with every formula filled in with the project’s numbers, S-curves and duration curves drawn with D3, and a traffic light for the indices.
 - **Practice mode:** random exercises with a reproducible number and three levels; students compute the EVM, ES and EDM indicators and the tool grades each box (±1 % margin), detects errors carried over from previous answers, explains common mistakes (inverted ratios, reversed subtractions, SPI used instead of SPI(t)…), asks cost and schedule decisions, and shows hints and the step-by-step solution.
 - **Question banks for Moodle (for teachers):** generates graded questions in Moodle XML — compute the EVM, ES or EDM indicators (cloze, one numeric box per indicator, with the Practice mode margin) and interpret the results (project status from SV and CV, what TCPI says, why SPI misleads at the end of a project, cost and schedule decisions) — in three difficulty levels, one category per type and level, ready for Moodle’s random questions. Each question’s general feedback gives the solution and links to that very exercise in the tool and in Practice mode.
@@ -62,8 +68,8 @@ The tests check the calculation engine (worked examples solved by hand, invarian
 | Path | Contents |
 | --- | --- |
 | `index.html`, `css/` | Page and styles |
-| `js/core/` | Calculation engine (EVM, ES, EDM and forecasts), project model, example projects, practice exercise generator and advanced-module calculations (forecast errors, P-factor, critical-path scenario) |
-| `js/modules/` | EVM, ES, EDM, comparison, practice, advanced and Moodle pages, with their Spanish and English texts |
+| `js/core/` | Calculation engine (EVM, ES, EDM and forecasts), project model, example projects, precedence network, measurement rules and scope changes, practice exercise generator, forecast errors, P-factor and critical-path scenario |
+| `js/modules/` | One file per module, with their Spanish and English texts |
 | `js/charts/`, `js/ui/` | D3 charts (Gantt, lines) and the shared project editor |
 | `js/narration.js`, `js/i18n.js`, `js/format.js` | Step-by-step narration; Spanish and English texts; number formatting |
 | `js/moodle.js` | Moodle question-bank generator (Moodle XML) |
