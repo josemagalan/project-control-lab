@@ -36,12 +36,20 @@
     return pct(lang, x, Math.abs(x * 100 - Math.round(x * 100)) < 1e-6 ? 0 : 1);
   }
 
+  /** Avance dentro de una operación: el porcentaje si es exacto y, si no, la fracción (1/9 en lugar de 11,1 %). */
+  function share(lang, x) {
+    if (x === null || x === undefined || !Number.isFinite(x)) return '—';
+    if (Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-6) return pctSmart(lang, x);
+    for (let d = 3; d <= 60; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-6) return `${Math.round(x * d)}/${d}`;
+    return pctSmart(lang, x);
+  }
+
   /** Valor compacto para ejes: 30 000 → «30 k». */
   function compact(lang, x) {
     return nf(lang, { notation: 'compact', maximumFractionDigits: 1 }).format(x);
   }
 
-  const api = { num, money, pct, pctSmart, compact };
+  const api = { num, money, pct, pctSmart, share, compact };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PCFormat = api;
 })(this);

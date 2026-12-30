@@ -19,8 +19,9 @@
     S.at = Math.min(S.at, RD());
   }
   const params = () => ({ ...S });
+  const supports = (id) => Boolean(X.byId(id));
 
-  function create(container, { t, lang, onChange }) {
+  function create(container, { t, lang, onChange, current }) {
     let focus = null;
     const change = (c, id) => { Object.assign(S, c); S.at = Math.min(S.at, RD()); focus = id; onChange(); render(); };
 
@@ -40,6 +41,7 @@
 
       // 1. Coste
       container.append(K.step(1, L.s1, [
+        current && current().source === 'custom' ? K.aside(null, [K.p(L.cont)]) : null,
         K.p(L.s1a),
         Q.controls(
           Q.select('fo-ex', L.project, S.ex, X.examples.map((e) => [e.id, e.name[lg]]), (v) => change({ ex: v }, 'fo-ex')),
@@ -50,6 +52,8 @@
           [L.c2, 'AC + (BAC − EV)/CPI', money(m.costEAC.cpi)],
           [L.c3, 'AC + (BAC − EV)/(CPI·SPI)', money(m.costEAC.sci)],
         ]),
+        notes(L, m, money),
+        K.p(t('roundNote'), 'f-note'),
         K.p(Q.fill(L.budget, { bac: money(m.BAC) })),
         reveal(L, Q.fill(L.realCost, { v: money(finalAC) })),
       ]));
@@ -67,6 +71,7 @@
         anyPast ? K.p(t('fcPastMark')) : null,
         E.outcome(project, S.at) ? K.p(t('noDateLeft')) : null,
         reveal(L, Q.fill(L.realTime, { v: rd, units })),
+        blindLink(L, lg),
       ]));
 
       // 3. Evolución
@@ -108,6 +113,23 @@
       if (focus) { const n = document.getElementById(focus); if (n) n.focus({ preventScroll: true }); focus = null; }
     }
 
+    /** Qué dicen de verdad las filas dos y tres con estos índices: encarecer o abaratar. */
+    function notes(L, m, money) {
+      const c = m.costEAC;
+      if (c.cpi === null || c.sci === null || E.outcome(P.fromExample(S.ex), S.at)) return null;
+      const d2 = c.cpi - c.pf1; const d3 = c.sci - c.pf1;
+      return K.list([
+        Math.abs(d2) < 0.5 ? null : d2 > 0 ? L.up : L.down,
+        d3 < -0.5 ? Q.fill(L.third, { v: money(-d3) }) : c.sci > c.cpi + 0.5 ? L.thirdUp : null,
+      ]);
+    }
+
+    function blindLink(L, lg) {
+      const a = K.el('a', 'step-link', `${L.blind} →`);
+      a.href = `#${new URLSearchParams({ v: 'compare', lang: lg, p: S.ex, at: S.at, r: 0 })}`;
+      const x = K.p(''); x.append(a); return x;
+    }
+
     function reveal(L, text) {
       const x = K.el('details', 'adv-answer');
       x.append(K.el('summary', null, L.reveal), K.p(text));
@@ -116,5 +138,5 @@
     return { render };
   }
 
-  root.PCModuleForecast = { create, params, setFromHash };
+  root.PCModuleForecast = { create, params, setFromHash, supports };
 })(this);

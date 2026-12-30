@@ -233,7 +233,10 @@
           fs.append(statusEl(ch.key, null));
           // En las decisiones, tras comprobar se explica la regla con los valores del ejercicio.
           const rch = statusFor(ch.key);
-          if (ch.decision && rch && rch.status !== 'empty') {
+          if (ch.decision && rch && rch.status === 'carried') {
+            const a3 = (k) => F.num(lang, S.answers[k], 3);
+            fs.append(K.el('p', 'pr-why', fill(L[ch.key === 'decCost' ? 'why_carriedCost' : 'why_carriedTime'], { tcpi: a3('TCPI'), cpi: a3('CPI'), spit: a3('SPIt') })));
+          } else if (ch.decision && rch && rch.status !== 'empty') {
             fs.append(K.el('p', 'pr-why', fill(L[`why_${ch.key}`], { tcpi: F.num(lang, m.TCPI, 3), cpi: F.num(lang, m.CPI, 3), spit: F.num(lang, m.SPIt, 3) })));
           }
           fs.setAttribute('aria-describedby', `${ch.decision ? `pr-${ch.key}-rule ` : ''}pr-${ch.key}-st`);
@@ -259,6 +262,20 @@
       );
       bar.append(row);
       if (S.result) bar.append(K.el('p', 'pr-score', score(st.blocks)));
+      // Si hay errores arrastrados, se dice por dónde empezar en lugar de contar solo fallos.
+      const slip = S.result ? PR.firstSlip(S.result.items) : null;
+      if (slip) {
+        const name = LABELS[slip.key] || I.acr(lang, slip.key);
+        const go = K.el('button', 'btn', `↑ ${L.slipGo}`); go.type = 'button';
+        go.addEventListener('click', () => { const n = document.getElementById(`pr-${slip.key}`); n.scrollIntoView({ block: 'center' }); n.focus({ preventScroll: true }); n.select(); });
+        const box = K.aside(fill(L.slipTitle, { k: name }), [
+          slip.calcs ? K.p(slip.calcs === 1 ? L.slipOne : fill(L.slipMany, { n: slip.calcs })) : null,
+          K.p(fill(L.slipHint, { h: L[`hint_${slip.key}`] })),
+          slip.choices.length ? K.p(L.slipChoice) : null, go,
+        ]);
+        box.classList.add('pr-slip');
+        bar.append(box);
+      }
       bar.append(K.el('p', 'f-note', L.tolNote));
       container.append(bar);
 

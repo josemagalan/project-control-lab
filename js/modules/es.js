@@ -150,6 +150,7 @@
       K.p(L.s5a),
       d.spi === null ? K.aside(null, [K.p(t('noProgress'))]) : null,
       K.formulas('IEAC(t) = AT + (PD − ES)/PF'),
+      K.p(t('roundNote'), 'f-note'),
       K.figures([
         { label: L.pf1, value: `${n2(d.pf1)}`, note: `${AT} + (${PD} − ${n2(m.ES)})`, color: COL.es },
         { label: L.pfSpi, value: `${n2(d.spi)}`, note: `PD/SPI(t) = ${PD}/${n3(m.SPIt)}`, color: COL.es },

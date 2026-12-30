@@ -73,8 +73,31 @@
     state.practice.gen = h.get('v') === 'practice' && h.get('g') !== null ? h.get('g') : null;
     if (h.get('b') !== null) state.practice.blocks = h.get('b').split('.').filter((b) => ['evm', 'es', 'edm'].includes(b));
     if (OWN[state.view]) OWN[state.view].mod().setFromHash(h);
+    state.step = h.get('ap'); state.jump = null;
     state.rawHash = h;
     return h;
+  }
+
+  /** Ejemplo y fecha abiertos ahora, o null (proyecto propio, módulo sin caso o pronóstico a ciegas). */
+  function currentCase() {
+    if (MODULES[state.view]) return state.project.historyKnown ? { ex: state.project.exampleId, at: state.AT } : null;
+    if (state.view === 'compare') { const c = window.PCCompare.params(); return c.r === undefined ? { ex: c.p, at: c.at } : null; }
+    if (['forecast', 'path'].includes(state.view)) { const c = OWN[state.view].mod().params(); return { ex: c.ex, at: c.at }; }
+    return null;
+  }
+  /** Al pasar a Proyectar o a Localizar se conserva el caso, si el módulo lo tiene. */
+  function carried(view) {
+    if (view === state.view || !['forecast', 'path'].includes(view)) return null;
+    const c = currentCase();
+    return c && OWN[view].mod().supports(c.ex) ? c : null;
+  }
+  /** Aviso del enlace «Siguiente»: si sigue el mismo caso o cambia de proyecto. */
+  function carryNote(view) {
+    if (!['forecast', 'path'].includes(view) || !(MODULES[state.view] || ['forecast', 'path', 'compare'].includes(state.view))) return '';
+    const c = carried(view);
+    const { ex, at } = c || OWN[view].mod().params();
+    const p = P.fromExample(ex);
+    return t(c ? 'carryWith' : 'carryNot', { p: p.name[state.lang].split(',')[0], unit: t(`unitOne_${p.unit}`), n: at });
   }
 
   function hashFor(view, project = state.project, AT = state.AT) {
@@ -82,6 +105,8 @@
     if (view === 'about' || view === 'moodle' || view === 'teach') return `#${h}`;
     if (OWN[view]) {
       for (const [k, v] of Object.entries(OWN[view].mod().params())) h.set(k, v);
+      const c = carried(view);
+      if (c) { h.set('ex', c.ex); h.set('at', c.at); }
       return `#${h}`;
     }
     if (view === 'practice') {
@@ -95,9 +120,9 @@
     if (view === 'compare') {
       const cp = window.PCCompare.params();
       // Al entrar desde un módulo con un ejemplo, la comparativa abre ese ejemplo en esa fecha.
-      const fromModule = state.view !== 'compare' && project.historyKnown;
-      h.set('p', fromModule ? project.exampleId : cp.p);
-      h.set('at', fromModule ? AT : cp.at);
+      const from = state.view === 'compare' ? null : currentCase();
+      h.set('p', from ? from.ex : cp.p);
+      h.set('at', from ? from.at : cp.at);
       h.set('pf', cp.pf); h.set('tab', cp.tab);
       if (state.view === 'compare' && cp.r !== undefined) h.set('r', cp.r);
       h.delete('c');
@@ -136,7 +161,7 @@
 
   /** Los enlaces llevan el proyecto y la fecha actuales. */
   function updateLinks() {
-    window.PCHome.renderNav({ nav: $('modnav'), sub: $('subnav'), pager: $('pager') }, { lang: state.lang, view: state.view, t, hashFor });
+    window.PCHome.renderNav({ nav: $('modnav'), sub: $('subnav'), pager: $('pager') }, { lang: state.lang, view: state.view, t, hashFor, carryNote });
     document.querySelectorAll('#homeView a[data-v]').forEach((a) => { a.href = hashFor(a.dataset.v); });
     document.querySelector('.brand').href = hashFor('home');
     document.querySelectorAll('[data-back]').forEach((a) => { a.href = hashFor('home'); });
@@ -173,7 +198,20 @@
       }
       h.set('lang', state.lang);
       window.PCCompare.show(h);
+      updateLinks(); // el caso y la fecha de la comparativa se conocen después de abrirla
     }
+  }
+
+  /** ap=N en la dirección: abre el módulo en su apartado N. Solo se usa al llegar. */
+  function goToStep() {
+    // El ancho puede cambiar al dibujar (barra de desplazamiento) y rehacer la vista: durante un momento se repite el salto.
+    if (state.step) { state.jump = { n: state.step, until: performance.now() + 1500 }; state.step = null; }
+    const n = state.jump && performance.now() < state.jump.until ? state.jump.n : null;
+    if (!n) return false;
+    const card = [...document.querySelectorAll('.step-card')].find((c) => c.offsetParent !== null && c.querySelector('.step-title .n').textContent === n);
+    if (!card) return false;
+    card.tabIndex = -1; card.scrollIntoView(); card.focus({ preventScroll: true });
+    return true;
   }
 
   function set(changes) {
@@ -201,7 +239,7 @@
     });
     for (const [k, o] of Object.entries(OWN)) {
       own[k] = o.mod().create($(o.body), {
-        t, lang: () => state.lang, onChange: () => { writeHash(); updateLinks(); },
+        t, lang: () => state.lang, current: () => state.project, onChange: () => { writeHash(); updateLinks(); },
         go: (v) => { location.hash = hashFor(v); },
         openProject: (project, AT = 1) => { location.hash = hashFor('evm', project, AT); },
       });
@@ -219,7 +257,7 @@
       render();
     }));
     // Tras navegar, la URL se reescribe completa (proyecto, AT, versión del generador) para que el enlace copiado sea reproducible.
-    window.addEventListener('hashchange', () => { readHash(); applyStaticText(); render(); writeHash(); window.scrollTo(0, 0); });
+    window.addEventListener('hashchange', () => { readHash(); applyStaticText(); render(); writeHash(); if (!goToStep()) window.scrollTo(0, 0); });
     let timer = null;
     let lastW = document.querySelector('.wrap').clientWidth;
     new ResizeObserver((entries) => {
@@ -227,11 +265,12 @@
       if (w === lastW) return;
       lastW = w;
       clearTimeout(timer);
-      timer = setTimeout(render, 120);
+      timer = setTimeout(() => { render(); goToStep(); }, 120);
     }).observe(document.querySelector('.wrap'));
     applyStaticText();
     render();
     writeHash();
+    goToStep();
   }
 
   init();

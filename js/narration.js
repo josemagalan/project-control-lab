@@ -8,69 +8,71 @@
   const TEXT = {
     es: {
       tabs: { evm: 'Valor ganado', es: 'Programación ganada', edm: 'Duración ganada', fc: 'Previsiones' },
-      pv: 'El valor planificado (PV) es el presupuesto del trabajo que, según el plan, debía estar hecho en la fecha de control. Cada actividad reparte su presupuesto por igual entre sus semanas.',
+      pv: 'El valor planificado (PV) es el presupuesto del trabajo que, según el plan, debía estar hecho en la fecha de control. Cada actividad reparte su presupuesto por igual a lo largo de su duración.',
       ev: 'El valor ganado (EV) es el presupuesto del trabajo hecho: el presupuesto de cada actividad por su % completado.',
       ac: 'El coste real (AC) es lo que se ha gastado de verdad hasta la fecha de control.',
       variances: 'Las variaciones comparan el EV con el plan (SV) y con el coste real (CV). Una CV negativa indica sobrecoste. Una SV negativa indica que se ha hecho menos trabajo del previsto.',
       indices: 'Los índices son cocientes: 1 es lo previsto, por debajo de 1 va peor.',
       eac: 'Si el rendimiento de coste se mantiene, el coste final previsto (EAC) es:',
       lateWhy: 'La fecha de control ya ha pasado la duración planificada: el PV vale el presupuesto total y el SPI solo mide el % completado. Por eso el SPI sube hacia 1 aunque el retraso siga.',
-      findC: 'Busca la última semana C en la que el plan ya había ganado lo que hoy se ha ganado: PV(C) ≤ EV < PV(C+1).',
+      findC: 'Busca el último periodo C en el que el plan ya había ganado lo que hoy se ha ganado: PV(C) ≤ EV < PV(C+1).',
       complete: 'El trabajo está terminado (EV = BAC), así que ES = PD.',
-      interpolate: 'Interpola dentro de la semana C+1 para saber cuánto tiempo del plan representa el EV.',
+      interpolate: 'Interpola dentro del periodo C+1 para saber cuánto tiempo del plan representa el EV.',
       esIdx: 'Compara el tiempo ganado con el tiempo real transcurrido.',
-      esWhy: 'ES se mide en semanas, no en euros: no tiende a 1 al final del proyecto.',
+      esWhy: 'ES se mide en {units}, no en euros. Por eso el SPI(t) no vuelve a 1 cuando el proyecto acaba tarde.',
       esFc: 'Si el ritmo se mantiene, la duración final prevista es:',
-      tpd: 'Las unidades de duración planificadas (TPD) suman, para cada actividad, cuántas de sus semanas debían estar hechas.',
+      tpd: 'Las unidades de duración planificadas (TPD) suman, para cada actividad, cuántos de sus periodos debían estar hechos.',
       ted: 'Las unidades de duración ganadas (TED) suman la duración de cada actividad por su % completado. El presupuesto no aparece.',
       edi: 'El EDI compara la duración ganada con la planificada, como el SPI compara EV con PV.',
-      edt: 'ED(t) es la semana en la que el plan alcanzaba el TED de hoy. Se interpola igual que ES, pero sobre la curva TPD.',
+      edt: 'ED(t) es el momento en el que el plan alcanzaba el TED de hoy. Se interpola igual que ES, pero sobre la curva TPD.',
       dpi: 'El DPI compara la duración ganada con el tiempo real transcurrido.',
       edmFc: 'Si el ritmo se mantiene, la duración final prevista es:',
       edmWhy: 'Ninguna fórmula de esta pestaña usa costes: una actividad barata y larga pesa tanto como su duración.',
-      fcIntro: 'Cuatro métodos para prever la duración final con los datos de la semana {at}. Todos parten de AT y estiman el trabajo pendiente.',
-      fcPV: 'Valor planificado (Anbari): convierte SV a semanas dividiendo entre el ritmo medio del plan, BAC/PD.',
+      fcIntro: 'Cuatro métodos para prever la duración final con los datos de AT = {at}. Todos parten de AT y estiman el trabajo pendiente.',
+      fcPV: 'Valor planificado (Anbari): convierte SV a {units} dividiendo entre el ritmo medio del plan, BAC/PD.',
       fcPVpast: 'La fecha que sale ya ha pasado y todavía queda trabajo: es inviable.',
       fcED: 'Duración ganada de Jacob: ED = AT · SPI.',
       fcES: 'Programación ganada (Lipke):',
       fcEDM: 'Duración ganada (EDM):',
-      fcActual: 'Duración real del proyecto: {ad} semanas. Error de cada previsión en la semana {at}:',
+      fcActual: 'Duración real del proyecto: {ad} {units}. Error de cada previsión hecha en AT = {at}:',
       fcOpen: 'El proyecto aún no ha terminado en los datos disponibles.',
       undefinedIdx: 'El índice no está definido porque el denominador vale 0.',
     },
     en: {
       tabs: { evm: 'Earned value', es: 'Earned schedule', edm: 'Earned duration', fc: 'Forecasts' },
-      pv: 'Planned value (PV) is the budget of the work that, according to the plan, should be done by the status date. Each activity spreads its budget evenly over its weeks.',
+      pv: 'Planned value (PV) is the budget of the work that, according to the plan, should be done by the status date. Each activity spreads its budget evenly over its duration.',
       ev: 'Earned value (EV) is the budget of the work done: each activity’s budget times its % complete.',
       ac: 'Actual cost (AC) is what has really been spent up to the status date.',
       variances: 'The variances compare EV with the plan (SV) and with the actual cost (CV). A negative CV means a cost overrun. A negative SV means less work done than planned.',
       indices: 'The indices are ratios: 1 is on plan, below 1 is worse.',
       eac: 'If cost performance holds, the forecast final cost (EAC) is:',
       lateWhy: 'The status date is past the planned duration: PV equals the total budget and SPI only measures % complete. That is why SPI rises towards 1 while the delay remains.',
-      findC: 'Find the last week C in which the plan had already earned what has been earned today: PV(C) ≤ EV < PV(C+1).',
+      findC: 'Find the last period C in which the plan had already earned what has been earned today: PV(C) ≤ EV < PV(C+1).',
       complete: 'The work is finished (EV = BAC), so ES = PD.',
-      interpolate: 'Interpolate inside week C+1 to find how much planned time the EV represents.',
+      interpolate: 'Interpolate inside period C+1 to find how much planned time the EV represents.',
       esIdx: 'Compare the earned time with the actual time elapsed.',
-      esWhy: 'ES is measured in weeks, not euros: it does not tend to 1 at the end of the project.',
+      esWhy: 'ES is measured in {units}, not euros. That is why SPI(t) does not return to 1 when the project ends late.',
       esFc: 'If the pace holds, the forecast final duration is:',
-      tpd: 'Total planned duration units (TPD) add, for each activity, how many of its weeks should be done.',
+      tpd: 'Total planned duration units (TPD) add, for each activity, how many of its periods should be done.',
       ted: 'Total earned duration units (TED) add each activity’s duration times its % complete. The budget does not appear.',
       edi: 'EDI compares earned with planned duration, as SPI compares EV with PV.',
-      edt: 'ED(t) is the week in which the plan reached today’s TED. It is interpolated like ES, but on the TPD curve.',
+      edt: 'ED(t) is the moment at which the plan reached today’s TED. It is interpolated like ES, but on the TPD curve.',
       dpi: 'DPI compares the earned duration with the actual time elapsed.',
       edmFc: 'If the pace holds, the forecast final duration is:',
       edmWhy: 'No formula on this tab uses costs: a cheap, long activity weighs as much as its duration.',
-      fcIntro: 'Four methods to forecast the final duration with the data of week {at}. All start from AT and estimate the remaining work.',
-      fcPV: 'Planned value (Anbari): turns SV into weeks by dividing by the plan’s average rate, BAC/PD.',
+      fcIntro: 'Four methods to forecast the final duration with the data at AT = {at}. All start from AT and estimate the remaining work.',
+      fcPV: 'Planned value (Anbari): turns SV into {units} by dividing by the plan’s average rate, BAC/PD.',
       fcPVpast: 'The resulting date has already passed and work remains: it is not feasible.',
       fcED: 'Jacob’s earned duration: ED = AT · SPI.',
       fcES: 'Earned schedule (Lipke):',
       fcEDM: 'Earned duration (EDM):',
-      fcActual: 'Actual project duration: {ad} weeks. Error of each forecast in week {at}:',
+      fcActual: 'Actual project duration: {ad} {units}. Error of each forecast made at AT = {at}:',
       fcOpen: 'The project has not finished yet in the available data.',
       undefinedIdx: 'The index is undefined because the denominator is 0.',
     },
   };
+
+  const UNITS = { es: { day: 'días', week: 'semanas', month: 'meses' }, en: { day: 'days', week: 'weeks', month: 'months' } };
 
   function fill(s, params) {
     let out = s;
@@ -87,7 +89,9 @@
 
   function build(project, AT, lang, fmt, pfMode, { hideOutcome = false } = {}) {
     const E = root.PCEngine || require('./core/engine.js');
-    const L = TEXT[lang] || TEXT.es;
+    const units = (UNITS[lang] || UNITS.es)[project.unit || project.periodUnit || 'week'];
+    const L0 = TEXT[lang] || TEXT.es;
+    const L = { ...L0, esWhy: fill(L0.esWhy, { units }), fcPV: fill(L0.fcPV, { units }), fcActual: fill(L0.fcActual, { units }) };
     const m = E.metricsAt(project, AT);
     const acts = project.activities;
     const money = (v) => fmt.money(lang, v);
@@ -102,7 +106,7 @@
       { text: L.pv, formula: `PV(${AT}) = ${sum(acts.map((a) => E.pvActivity(a, AT)), m.PV, money)}` },
       {
         text: L.ev,
-        formula: `EV(${AT}) = ${acts.filter((a) => E.pcAt(a, AT) > 0).map((a) => `${money(a.budget)}·${pct(E.pcAt(a, AT))}`).join(' + ') || '0'} = ${money(m.EV)}`,
+        formula: `EV(${AT}) = ${acts.filter((a) => E.pcAt(a, AT) > 0).map((a) => `${money(a.budget)}·${fmt.share(lang, E.pcAt(a, AT))}`).join(' + ') || '0'} = ${money(m.EV)}`,
       },
       { text: L.ac, formula: `AC(${AT}) = ${money(m.AC)}` },
       { text: L.variances, formula: `SV = EV − PV = ${money(m.SV)}   ·   CV = EV − AC = ${money(m.CV)}` },
@@ -129,7 +133,7 @@
       { text: L.tpd, formula: `TPD(${AT}) = ${sum(acts.map((a) => E.plannedPeriodsElapsed(a, AT)), m.TPDt, n0)}` },
       {
         text: L.ted,
-        formula: `TED(${AT}) = ${acts.filter((a) => E.pcAt(a, AT) > 0).map((a) => `${a.duration}·${pct(E.pcAt(a, AT))}`).join(' + ') || '0'} = ${n2(m.TED)}`,
+        formula: `TED(${AT}) = ${acts.filter((a) => E.pcAt(a, AT) > 0).map((a) => `${a.duration}·${fmt.share(lang, E.pcAt(a, AT))}`).join(' + ') || '0'} = ${n2(m.TED)}`,
       },
       { text: L.edi, formula: `EDI = TED/TPD = ${n2(m.TED)}/${n0(m.TPDt)} = ${idx(m.EDI)}` },
       etr.complete

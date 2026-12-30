@@ -39,7 +39,7 @@
     ]));
 
     // 3. TED
-    const tedTerms = acts.filter((a) => E.pcAt(a, AT) > 0).map((a) => `${a.duration}·${F.pctSmart(lang, E.pcAt(a, AT))}`);
+    const tedTerms = acts.filter((a) => E.pcAt(a, AT) > 0).map((a) => `${a.duration}·${F.share(lang, E.pcAt(a, AT))}`);
     container.append(K.step(3, L.s3, [
       K.p(L.s3a),
       K.formulas(`TED(${AT}) = Σ d_i · %_i = ${tedTerms.join(' + ') || '0'} = ${n2(m.TED)}`),
@@ -106,6 +106,7 @@
       K.p(L.s6a),
       d.edm.dpi === null ? K.aside(null, [K.p(t('noProgress'))]) : null,
       K.formulas('EDAC(t) = AT + (PD − ED(t))/PF'),
+      K.p(t('roundNote'), 'f-note'),
       K.figures([
         { label: L.pf1, value: n2(d.edm.pf1), note: `${AT} + (${PD} − ${n2(m.EDt)})`, color: COL.edm },
         { label: L.pfDpi, value: n2(d.edm.dpi), note: `PD/DPI = ${PD}/${n3(m.DPI)}`, color: COL.edm },

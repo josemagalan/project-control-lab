@@ -104,6 +104,9 @@
     return st === 'warn' ? { cls: 'warn', icon: '!', text: t('st_warn') } : { cls: 'bad', icon: '✕', text: t('st_crit') };
   }
 
+  /** Unidad de tiempo del proyecto (los ejemplos la llevan en periodUnit). */
+  const unitOf = () => state.project.unit || state.project.periodUnit || 'week';
+
   function tile(label, name, value, st) {
     const d = document.createElement('div');
     d.className = 'tile';
@@ -131,7 +134,7 @@
       ] },
       { title: `${t('es')} (${t('esShort')})`, color: COLORS.es, tiles: [
         tile(t('tileSPIt'), 'SPI(t) = ES/AT', n3(m.SPIt), stateOf(m.SPIt)),
-        tile(t('esWeeks'), `SV(t) = ${F.num(state.lang, m.SVt, 2)}`, F.num(state.lang, m.ES, 2), null),
+        tile(t('esWeeks', { units: t(`unit_${unitOf()}`) }), `SV(t) = ${F.num(state.lang, m.SVt, 2)}`, F.num(state.lang, m.ES, 2), null),
       ] },
       { title: `${t('edm')} (${t('edmShort')})`, color: COLORS.edm, tiles: [
         tile(t('tileDPI'), 'DPI = ED(t)/AT', n3(m.DPI), stateOf(m.DPI)),
@@ -160,7 +163,7 @@
     // A ciegas, los ejes dejan sitio de sobra tras el plan y no dependen de los datos futuros.
     const xMax = state.blind ? Math.ceil(s.PD * 1.4) : Math.max(s.PD, s.N);
     const money = (v) => F.money(lang, v);
-    const wk = (x) => `${t('week')} ${x}`;
+    const wk = (x) => `${t(`unitOne_${unitOf()}`)} ${x}`;
     const upTo = (arr, key) => arr.filter((r) => r.t <= AT).map((r) => ({ x: r.t, y: r[key] }));
     const pvAll = []; const tpdAll = [];
     for (let k = 0; k <= xMax; k++) { pvAll.push({ x: k, y: E.pv(p, k) }); tpdAll.push({ x: k, y: E.tpd(p, k) }); }
@@ -171,7 +174,7 @@
       { label: t('legEarned'), color: 'var(--c-done)', box: true },
       { label: t('legActual'), color: 'var(--ink)' },
     ]);
-    window.PCGantt.render($('ganttChart'), { project: p, AT, xMax, lang, t, fmt: F, ariaLabel: t('ganttAria', { n: AT }) });
+    window.PCGantt.render($('ganttChart'), { project: p, AT, xMax, lang, t, fmt: F, ariaLabel: t('ganttAria', { unit: t(`unitOne_${unitOf()}`), n: AT }) });
 
     // Curvas S
     C.legend($('costLegend'), [
@@ -294,7 +297,7 @@
 
   function renderSteps() {
     const r = window.PCNarration.build(state.project, state.AT, state.lang, F, state.pf, { hideOutcome: state.blind });
-    $('stepsTitle').textContent = t('stepsTitle', { n: state.AT });
+    $('stepsTitle').textContent = t('stepsTitle', { unit: t(`unitOne_${unitOf()}`), n: state.AT });
     const tabs = $('stepsTabs');
     tabs.textContent = '';
     for (const key of ['evm', 'es', 'edm', 'fc']) {
@@ -367,14 +370,14 @@
     const range = $('atRange');
     range.max = String(lastAT());
     range.value = String(state.AT);
-    $('atOut').textContent = t('weekN', { n: state.AT });
+    $('atOut').textContent = t('atN', { unit: t(`unitOne_${unitOf()}`), n: state.AT });
 
     const sum = $('summary');
     sum.textContent = '';
     const a = document.createElement('span');
-    a.textContent = t('planSummary', { pd: s.PD, bac: F.money(state.lang, s.BAC), n: p.activities.length });
+    a.textContent = t('planSummary', { pd: s.PD, units: t(`unit_${unitOf()}`), bac: F.money(state.lang, s.BAC), n: p.activities.length });
     const b = document.createElement('span');
-    b.textContent = s.AD !== null ? t('actualSummary', { ad: s.AD }) : t('actualOpen', { n: s.N });
+    b.textContent = s.AD !== null ? t('actualSummary', { ad: s.AD, units: t(`unit_${unitOf()}`) }) : t('actualOpen', { n: s.N, units: t(`unit_${unitOf()}`) });
     const c = document.createElement('span');
     c.textContent = p.description[state.lang];
     sum.append(...(state.blind ? [a] : [a, b, c]));
@@ -384,7 +387,7 @@
     const o = E.outcome(p, state.AT);
     const oBox = $('compareOutcome');
     oBox.textContent = '';
-    if (o) oBox.append(window.PCKit.outcome(o, { AT: state.AT, lang: state.lang, t, unit: p.unit || 'week' }));
+    if (o) oBox.append(window.PCKit.outcome(o, { AT: state.AT, lang: state.lang, t, unit: unitOf() }));
     $('lessonText').textContent = p.lesson[state.lang];
 
     renderTiles(m);
@@ -417,7 +420,7 @@
     if (box.dataset.key === key) return;
     box.dataset.key = key;
     box.textContent = '';
-    const unit = p.unit || p.periodUnit || 'week';
+    const unit = unitOf();
     const units = t(`unit_${unit}`);
     const g = state.guess || (state.guess = { time: '', cost: '', why: '' });
     if (state.blind) {

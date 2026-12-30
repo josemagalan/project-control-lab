@@ -209,3 +209,19 @@ test('marcador: lo que falta por responder no cuenta como fallo', () => {
   assert.deepEqual(PR.tally(r.items, ['evm']), { ok: 1, review: 1, empty: 12, total: 14 });
   assert.equal(PR.tally(r.items).empty, PR.ITEMS.length + PR.CHOICES.length - 2, 'los bloques sin comprobar están pendientes');
 });
+
+test('primer dato: con un EV equivocado, señala el EV y cuenta lo que lo sigue bien', () => {
+  const ex = PR.generate(31, 'easy');
+  const s = PR.solution(ex);
+  const m = E.metricsAt(ex.project, ex.AT);
+  assert.equal(m.EV, 3250);
+  const EV = 3000; const CPI = EV / s.AC; const EAC = m.BAC / CPI;
+  const a = { PV: s.PV, EV, AC: s.AC, SV: EV - s.PV, CV: EV - s.AC, CPI, SPI: EV / s.PV, EAC, ETC: EAC - s.AC, VAC: m.BAC - EAC, TCPI: (m.BAC - EV) / (m.BAC - s.AC), schedule: 'behind', cost: 'over', decCost: 'rebaseline' };
+  const r = PR.check(ex, a, ['evm']);
+  assert.equal(s.decCost, 'improve');
+  assert.equal(r.items.decCost.status, 'carried', 'la decisión sigue bien los índices de quien responde');
+  assert.deepEqual(PR.firstSlip(r.items), { key: 'EV', calcs: 8, choices: ['decCost'] });
+  assert.equal(PR.tally(r.items, ['evm']).ok, 4);
+  assert.equal(PR.firstSlip(PR.check(ex, s).items), null);
+  assert.equal(PR.firstSlip(PR.check(ex, { ...s, VAC: s.VAC + 900 }).items), null, 'un fallo suelto no arrastra nada');
+});

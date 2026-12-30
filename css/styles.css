@@ -580,6 +580,8 @@ label.check { display: inline-flex; align-items: center; gap: 4px; font-size: 14
 .sn-n, .card-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .book-ref { color: var(--link); font-size: 13px; }
 .topbar ~ main:not(.home) { margin-top: 18px; }
+.step-link, button.linkish.step-p { display: inline-block; padding: 4px 0; text-align: left; }
+.pager .carry { font-size: 12.5px; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin: 4px 0 16px; }
 .pager a { display: grid; gap: 2px; color: var(--ink); text-decoration: none; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .pager a:hover { border-color: var(--muted); }

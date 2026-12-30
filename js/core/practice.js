@@ -153,10 +153,10 @@
 
   /** Preguntas de interpretación y de decisión. */
   const CHOICES = [
-    { key: 'schedule', block: 'evm', options: ['ahead', 'behind', 'onplan'], truth: (m) => (Math.abs(m.SV) < 0.5 ? 'onplan' : m.SV > 0 ? 'ahead' : 'behind') },
-    { key: 'cost', block: 'evm', options: ['under', 'over', 'onbudget'], truth: (m) => (Math.abs(m.CV) < 0.5 ? 'onbudget' : m.CV > 0 ? 'under' : 'over') },
-    { key: 'decCost', block: 'evm', decision: true, options: ['keepBudget', 'improve', 'rebaseline'], truth: costDecision },
-    { key: 'decTime', block: 'es', decision: true, options: ['keepPlan', 'recover', 'replan'], truth: scheduleDecision },
+    { key: 'schedule', block: 'evm', options: ['ahead', 'behind', 'onplan'], truth: (m) => (Math.abs(m.SV) < 0.5 ? 'onplan' : m.SV > 0 ? 'ahead' : 'behind'), deps: ['SV'] },
+    { key: 'cost', block: 'evm', options: ['under', 'over', 'onbudget'], truth: (m) => (Math.abs(m.CV) < 0.5 ? 'onbudget' : m.CV > 0 ? 'under' : 'over'), deps: ['CV'] },
+    { key: 'decCost', block: 'evm', decision: true, options: ['keepBudget', 'improve', 'rebaseline'], truth: costDecision, deps: ['TCPI', 'CPI'] },
+    { key: 'decTime', block: 'es', decision: true, options: ['keepPlan', 'recover', 'replan'], truth: scheduleDecision, deps: ['SPIt'] },
   ];
 
   /*
@@ -238,11 +238,31 @@
       total++;
       const truth = ch.truth(m);
       const x = answers[ch.key];
-      const status = !x ? 'empty' : x === truth ? 'ok' : 'wrong';
+      let status = !x ? 'empty' : x === truth ? 'ok' : 'wrong';
+      // Respuesta que se deduce bien de unos números propios que ya venían mal: también es arrastrada.
+      if (status === 'wrong' && ch.deps.every((d) => Number.isFinite(answers[d])) && ch.deps.some((d) => out[d] && out[d].status !== 'ok')
+        && ch.truth(answers) === x) status = 'carried';
       if (status === 'ok') ok++;
       out[ch.key] = { status, truth };
     }
     return { items: out, score: { ok, total } };
+  }
+
+  /**
+   * Por dónde empezar a corregir: el primer dato incorrecto del que cuelgan respuestas arrastradas, o null.
+   * Devuelve { key, calcs, choices }: cuántos cálculos y cuáles de las preguntas siguen bien ese dato.
+   */
+  function firstSlip(items) {
+    const all = [...ITEMS, ...CHOICES];
+    const byKey = Object.fromEntries(all.map((it) => [it.key, it]));
+    const st = (k) => (items[k] ? items[k].status : null);
+    const comesFrom = (k, root) => (byKey[k].deps || []).some((d) => (d === root && st(d) === 'wrong') || (st(d) === 'carried' && comesFrom(d, root)));
+    for (const it of ITEMS) {
+      if (st(it.key) !== 'wrong') continue;
+      const hit = all.filter((x) => st(x.key) === 'carried' && comesFrom(x.key, it.key));
+      if (hit.length) return { key: it.key, calcs: hit.filter((x) => ITEMS.includes(x)).length, choices: hit.filter((x) => CHOICES.includes(x)).map((x) => x.key) };
+    }
+    return null;
   }
 
   /** Recuento para el marcador: lo que falta por responder no es un fallo. items: resultado de check. */
@@ -302,7 +322,7 @@
     return lang === 'en' ? s : s.replace('.', ',');
   }
 
-  const api = { LEVELS, BLOCKS, ITEMS, CHOICES, MISTAKES, DECISION_GAP, SEED_MAX, GENERATOR, generate, check, tally, solution, parseNum, formatAnswer, normalizeSeed, within, tolerance };
+  const api = { LEVELS, BLOCKS, ITEMS, CHOICES, MISTAKES, DECISION_GAP, SEED_MAX, GENERATOR, generate, check, tally, firstSlip, solution, parseNum, formatAnswer, normalizeSeed, within, tolerance };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PCPractice = api;
 })(this);

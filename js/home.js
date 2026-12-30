@@ -154,7 +154,7 @@
   }
 
   /** Menú: en la portada, enlaces generales; dentro, los bloques y los módulos del bloque abierto. */
-  function renderNav({ nav, sub, pager }, { lang, view, t, hashFor }) {
+  function renderNav({ nav, sub, pager }, { lang, view, t, hashFor, carryNote = () => '' }) {
     const T = TEXT[lang]; const g = groupOf(view); const cur = (on) => (on ? ' aria-current="page"' : '');
     if (view === 'home') {
       nav.setAttribute('aria-label', t('navModules'));
@@ -170,7 +170,7 @@
     sub.setAttribute('aria-label', T.inGroup); pager.setAttribute('aria-label', T.pager);
     sub.innerHTML = `<div class="subnav-list">${ITEMS.filter((x) => x.group === g.id).map((x) => `<a data-v="${x.v}" href="${esc(hashFor(x.v))}"${cur(x.v === view)}><span class="sn-n" aria-hidden="true">${x.n}</span> ${esc(t(x.nav))}</a>`).join('')}</div>${bookLink(m, T, 'book-ref')}`;
     if (root.PCClassroom) sub.append(root.PCClassroom.tools(lang));
-    const step = (x, label, cls) => (x ? `<a class="${cls}" href="${esc(hashFor(x.v))}"><span>${esc(label)}</span><strong>${cls === 'prev' ? '← ' : ''}${esc(t(x.title))}${cls === 'next' ? ' →' : ''}</strong></a>` : '<span></span>');
+    const step = (x, label, cls) => (x ? `<a class="${cls}" href="${esc(hashFor(x.v))}"><span>${esc(label)}</span><strong>${cls === 'prev' ? '← ' : ''}${esc(t(x.title))}${cls === 'next' ? ' →' : ''}</strong>${carryNote(x.v) ? `<span class="carry">${esc(carryNote(x.v))}</span>` : ''}</a>` : '<span></span>');
     pager.innerHTML = step(ITEMS[i - 1], T.prev, 'prev') + step(ITEMS[i + 1], T.next, 'next');
   }
 

@@ -19,9 +19,10 @@
     S.at = Math.min(S.at, last());
     root.PCModuleAdvanced.setFromHash(h);
   }
+  const supports = (id) => IDS.includes(id);
   const params = () => { const a = root.PCModuleAdvanced.params(); return { ...S, d: a.d, s: a.s, cat: a.cat, e3: a.e3, at3: a.at3 }; };
 
-  function create(container, { t, lang, onChange }) {
+  function create(container, { t, lang, onChange, current }) {
     let focus = null;
     const own = K.el('div'); const rest = K.el('div');
     const adv = root.PCModuleAdvanced.create(rest, { t, lang, onChange, sections: [2, 4, 5], first: 3 });
@@ -40,6 +41,7 @@
       const verdict = (r) => (r.state === 'done' ? (r.delay > 0 ? L.vDoneLate : L.vDone) : r.critical ? (st.end > st.PD ? L.vMoves : L.vCrit) : r.delay > 0 ? Q.fill(L.vEats, { n: r.margin }) : Q.fill(L.vFloat, { n: r.margin }));
       const mover = st.rows.filter((r) => r.critical).map((r) => r.id).join(' → ');
       own.append(K.step(1, L.s1, [
+        current && current().source === 'custom' ? K.aside(null, [K.p(root.PCLabText.TEXT[lg].forecast.cont)]) : null,
         K.p(L.s1a),
         Q.controls(
           Q.select('pa-ex', L.project, S.ex, IDS.map((id) => [id, X.byId(id).name[lg]]), (v) => change({ ex: v }, 'pa-ex')),
@@ -80,5 +82,5 @@
     return { render() { container.replaceChildren(own, rest); draw(); adv.render(); } };
   }
 
-  root.PCModulePath = { create, params, setFromHash };
+  root.PCModulePath = { create, params, setFromHash, supports };
 })(this);

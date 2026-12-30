@@ -50,9 +50,16 @@
         ]),
         K.aside(L[S.h], [K.p(L[`${S.h}T`])]),
         K.p(L.s2b),
+        S.cp === 'electrona' ? bookLink(L) : null,
       ]));
       own.append(K.step(3, L.s3, [K.list(L.list), Q.think(L.think, L.q, L.show, L.a)]));
       if (focus) { const n = document.getElementById(focus); if (n) n.focus({ preventScroll: true }); focus = null; }
+    }
+
+    function bookLink(L) {
+      const a = K.el('a', 'step-link', `${L.book} ↗`);
+      a.href = `${root.PCHome.BOOK}09-electrona.html#ejemplo-electrona-dia10`; a.target = '_blank'; a.rel = 'noopener'; a.hreflang = 'es';
+      const x = K.p(''); x.append(a); return x;
     }
 
     return { render() { container.replaceChildren(lab, own); draw(); adv.render(); } };

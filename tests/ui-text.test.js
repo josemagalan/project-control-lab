@@ -95,3 +95,29 @@ test('narración sin desenlace: no dice la duración real ni si el proyecto term
     assert.deepEqual(blind, full.slice(0, -1));
   }
 });
+
+test('unidades: Electrona se cuenta en días, nunca en semanas', () => {
+  const p = X.byId('electrona');
+  for (let AT = 1; AT <= E.reportedPeriods(p); AT++) for (const pf of ['index', 'pf1']) {
+    const txt = (lang) => Object.values(N.build(p, AT, lang, F, pf).groups).flat().map((s) => s.text + s.formula).join(' ');
+    assert.ok(!/semana/i.test(txt('es')) && /días/.test(txt('es')), `es ${AT}`);
+    assert.ok(!/week/i.test(txt('en')) && /days/.test(txt('en')), `en ${AT}`);
+  }
+  // Las claves comunes a todos los proyectos no nombran una unidad concreta.
+  for (const lang of I.languages) for (const [k, v] of Object.entries(I.dict[lang])) {
+    if (!/^unit(One)?_/.test(k)) assert.ok(!/semana|week/i.test(v), `${lang}.${k}: ${v}`);
+  }
+});
+
+test('avance en las operaciones: fracción cuando el porcentaje no es exacto', () => {
+  assert.equal(F.share('es', 1 / 9), '1/9');
+  assert.equal(F.share('es', 2 / 3), '2/3');
+  assert.equal(F.share('es', 0.125), '12,5\u00a0%');
+  assert.equal(F.share('en', 0.6), '60%');
+  // Cada producto que se enseña da el valor ganado que se enseña.
+  const val = (s) => (s.includes('/') ? s.split('/')[0] / s.split('/')[1] : parseFloat(s.replace(',', '.')) / 100);
+  for (const p of X.examples) for (let AT = 1; AT <= E.reportedPeriods(p); AT++) for (const a of p.activities) {
+    const pc = E.pcAt(a, AT);
+    assert.ok(Math.abs(a.budget * val(F.share('es', pc)) - a.budget * pc) < 0.5, `${p.id} ${a.id} ${AT}`);
+  }
+});

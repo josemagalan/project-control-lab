@@ -30,9 +30,11 @@
     const done = E.outcome(project, AT);
     if (done) container.append(K.outcome(done, { AT, lang, t, unit: project.unit }));
 
+    const goLink = (text, fn) => { const b = K.el('button', 'linkish step-p', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+
     // 1. Tres cantidades
     const diff = m.AC - m.PV;
-    const trap = Math.abs(diff) < 0.5 ? L.trapEq : fill(diff < 0 ? L.trapLess : L.trapMore, { d: money(Math.abs(diff)) });
+    const trap = done ? fill(L.trapDone, { ac: money(m.AC), bac: money(m.BAC) }) : Math.abs(diff) < 0.5 ? L.trapEq : fill(diff < 0 ? L.trapLess : L.trapMore, { d: money(Math.abs(diff)) });
     container.append(K.step(1, L.s1, [
       K.p(L.s1a),
       K.figures([
@@ -41,7 +43,7 @@
         { label: A('AC'), value: money(m.AC), note: L.qAC, color: COL.ac },
         { label: L.pctDone, value: pct(m.percentComplete), note: `EV/BAC, ${A('BAC')} = ${money(m.BAC)}` },
       ]),
-      K.aside(L.trap, [K.p(trap)]),
+      K.aside(done ? null : L.trap, [K.p(trap)]),
     ]));
 
     // 2. Línea base
@@ -68,7 +70,7 @@
 
     // 3. El corte
     const c3 = K.chartBox();
-    const evTerms = acts.filter((a) => E.pcAt(a, AT) > 0).map((a) => `${money(a.budget)}·${F.pctSmart(lang, E.pcAt(a, AT))}`);
+    const evTerms = acts.filter((a) => E.pcAt(a, AT) > 0).map((a) => `${money(a.budget)}·${F.share(lang, E.pcAt(a, AT))}`);
     container.append(K.step(3, L.s3, [
       K.p(L.s3a),
       K.formulas(`EV(${AT}) = Σ BAC_i · %_i = ${evTerms.join(' + ') || '0'} = ${money(m.EV)}`, `AC(${AT}) = ${money(m.AC)}`),
@@ -178,6 +180,8 @@
         tcpiFormula,
         `EACt = (BAC/SPI)/(BAC/PD) = PD/SPI = ${PD}/${n3(m.SPI)} = ${n2(EACt)} ${units}`,
       ),
+      K.p(t('roundNote'), 'f-note'),
+      hist ? goLink(`${L.goFc} →`, () => go('forecast')) : null,
       K.list([L.etc, L.vac, `${L.tcpi} ${tcpiNote}`.trim(), done ? `EACt: ${t('noDateLeft')}` : L.eact]),
       expired ? K.aside(null, [K.p(t('fcExpired', { v: n2(EACt), units, at: AT }))]) : null,
       c6,
