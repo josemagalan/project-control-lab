@@ -15,70 +15,15 @@
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <span data-i18n="brand">Control integrado de proyectos</span>
       </a>
-      <nav class="modnav" aria-label="Módulos" id="modnav">
-        <a href="#v=start" data-v="start" data-i18n="navStart"></a>
-        <a href="#v=plan" data-v="plan" data-i18n="navPlan"></a>
-        <a href="#v=measure" data-v="measure" data-i18n="navMeasure"></a>
-        <a href="#v=data" data-v="data" data-i18n="navData"></a>
-        <a href="#v=evm" data-v="evm" data-i18n="navEvm"></a>
-        <a href="#v=es" data-v="es" data-i18n="navEs"></a>
-        <a href="#v=edm" data-v="edm" data-i18n="navEdm"></a>
-        <a href="#v=forecast" data-v="forecast" data-i18n="navForecast"></a>
-        <a href="#v=path" data-v="path" data-i18n="navPath"></a>
-        <a href="#v=decide" data-v="decide" data-i18n="navDecide"></a>
-        <a href="#v=compare" data-v="compare" data-i18n="navCompare"></a>
-        <a href="#v=practice" data-v="practice" data-i18n="navPractice"></a>
-        <a href="#v=risk" data-v="risk" data-i18n="navRisk"></a>
-      </nav>
+      <nav class="modnav" aria-label="Módulos" id="modnav"></nav>
       <div class="lang" role="group" aria-label="Idioma / Language">
         <button type="button" data-lang="es" aria-pressed="true">ES</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </header>
+    <nav class="subnav" id="subnav" hidden></nav>
 
-    <main id="homeView" hidden>
-      <section class="hero">
-        <p class="eyebrow" data-i18n="eyebrow">Herramienta docente</p>
-        <h1 data-i18n="homeTitle">Control integrado de proyectos</h1>
-        <p class="lead" data-i18n="homeLead"></p>
-      </section>
-      <h2 class="home-group" data-i18n="homeG1"></h2>
-      <div class="mod-grid">
-        <a class="mod-card" data-v="start" href="#v=start" style="--k: var(--c-ac)"><span class="mod-key"></span><h2 data-i18n="modStartTitle"></h2><p data-i18n="modStartSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        <a class="mod-card" data-v="plan" href="#v=plan" style="--k: var(--c-plan)"><span class="mod-key"></span><h2 data-i18n="modPlanTitle"></h2><p data-i18n="modPlanSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        <a class="mod-card" data-v="measure" href="#v=measure" style="--k: var(--c-evm)"><span class="mod-key"></span><h2 data-i18n="modMeasureTitle"></h2><p data-i18n="modMeasureSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-      </div>
-      <h2 class="home-group" data-i18n="homeG2"></h2>
-      <div class="mod-grid">
-        <a class="mod-card" data-v="evm" href="#v=evm" style="--k: var(--c-evm)"><span class="mod-key"></span><h2 data-i18n="modEvmTitle"></h2><p data-i18n="modEvmSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        <a class="mod-card" data-v="es" href="#v=es" style="--k: var(--c-es)"><span class="mod-key"></span><h2 data-i18n="modEsTitle"></h2><p data-i18n="modEsSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        <a class="mod-card" data-v="edm" href="#v=edm" style="--k: var(--c-edm)"><span class="mod-key"></span><h2 data-i18n="modEdmTitle"></h2><p data-i18n="modEdmSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-      </div>
-      <h2 class="home-group" data-i18n="homeG3"></h2>
-      <div class="mod-grid">
-        <a class="mod-card" data-v="forecast" href="#v=forecast" style="--k: var(--c-jacob)"><span class="mod-key"></span><h2 data-i18n="modForecastTitle"></h2><p data-i18n="modForecastSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        <a class="mod-card" data-v="path" href="#v=path" style="--k: var(--c-ac)"><span class="mod-key"></span><h2 data-i18n="modPathTitle"></h2><p data-i18n="modPathSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        <a class="mod-card" data-v="decide" href="#v=decide" style="--k: var(--c-es)"><span class="mod-key"></span><h2 data-i18n="modDecideTitle"></h2><p data-i18n="modDecideSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-      </div>
-      <h2 class="home-group" data-i18n="homeG4"></h2>
-      <div class="mod-grid">
-        <a class="mod-card" data-v="data" href="#v=data" style="--k: var(--c-ac)"><span class="mod-key"></span><h2 data-i18n="modDataTitle"></h2><p data-i18n="modDataSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        <a class="mod-card" data-v="compare" href="#v=compare" style="--k: var(--c-plan)"><span class="mod-key"></span><h2 data-i18n="modCompareTitle"></h2><p data-i18n="modCompareSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-        <a class="mod-card" data-v="practice" href="#v=practice" style="--k: var(--ink)"><span class="mod-key"></span><h2 data-i18n="modPracticeTitle"></h2><p data-i18n="modPracticeSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-      </div>
-      <h2 class="home-group" data-i18n="homeG5"></h2>
-      <div class="mod-grid two">
-        <a class="mod-card" data-v="risk" href="#v=risk" style="--k: var(--c-jacob)"><span class="mod-key"></span><h2 data-i18n="modRiskTitle"></h2><p data-i18n="modRiskSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
-      </div>
-      <section class="card how">
-        <h2 data-i18n="homeHowTitle">Cómo se usa</h2>
-        <ol>
-          <li data-i18n="homeHow1"></li>
-          <li data-i18n="homeHow2"></li>
-          <li data-i18n="homeHow3"></li>
-        </ol>
-      </section>
-    </main>
+    <main id="homeView" class="home" hidden></main>
 
     <main id="moduleView" hidden>
       <section class="hero">
@@ -277,6 +222,8 @@
       <article class="card about moodle" id="moodleBody"></article>
     </main>
 
+    <nav class="pager" id="pager" hidden></nav>
+
     <section class="card" id="refs">
       <h2 data-i18n="refsTitle">Referencias</h2>
       <ol class="refs">
@@ -341,6 +288,7 @@
   <script src="js/modules/risk-text.js"></script>
   <script src="js/modules/risk.js"></script>
   <script src="js/modules/compare.js"></script>
+  <script src="js/home.js"></script>
   <script src="js/about.js"></script>
   <script src="js/moodle.js"></script>
   <script src="js/modules/moodle-page.js"></script>

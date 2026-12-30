@@ -74,3 +74,15 @@ for (const file of ['lab-text', 'data-text', 'risk-text']) test(`${file}: misma 
   es.forEach(([k, v], i) => { assert.ok(v && en[i][1], k); assert.equal(holes(en[i][1]), holes(v), k); });
   if (TEXT.es.forecast) for (const e of X.examples) assert.ok(TEXT.es.forecast.lessons[e.id], e.id);
 });
+
+test('menú y portada: todos los módulos una vez, con textos, dibujo y capítulo en los dos idiomas', () => {
+  const H = require('../js/home.js');
+  const vs = H.ITEMS.map((m) => m.v);
+  assert.equal(new Set(vs).size, 13);
+  const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, `${p}${k}.`) : [[p + k, v]]));
+  assert.deepEqual(flat(H.TEXT.en).map((x) => x[0]), flat(H.TEXT.es).map((x) => x[0]));
+  for (const lang of I.languages) {
+    for (const [k, v] of flat(H.TEXT[lang])) assert.ok(v, `${lang}.${k}`);
+    for (const m of H.ITEMS) { assert.ok(H.TEXT[lang].q[m.v] && H.ART[m.v], m.v); for (const k of [m.nav, m.title, m.sub]) assert.ok(I.dict[lang][k], k); assert.ok(m.page.startsWith(String(m.ch).padStart(2, '0')), m.v); }
+  }
+});

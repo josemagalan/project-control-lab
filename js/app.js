@@ -110,7 +110,6 @@
     document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
     document.querySelectorAll('[data-i18n-aria]').forEach((n) => n.setAttribute('aria-label', t(n.dataset.i18nAria)));
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
-    $('modnav').setAttribute('aria-label', t('navModules'));
   }
 
   let editor = null;
@@ -130,11 +129,8 @@
 
   /** Los enlaces llevan el proyecto y la fecha actuales. */
   function updateLinks() {
-    document.querySelectorAll('#modnav a').forEach((a) => {
-      if (a.dataset.v === state.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-      a.href = hashFor(a.dataset.v);
-    });
-    document.querySelectorAll('.mod-card').forEach((a) => { a.href = hashFor(a.dataset.v); });
+    window.PCHome.renderNav({ nav: $('modnav'), sub: $('subnav'), pager: $('pager') }, { lang: state.lang, view: state.view, t, hashFor });
+    document.querySelectorAll('#homeView a[data-v]').forEach((a) => { a.href = hashFor(a.dataset.v); });
     document.querySelector('.brand').href = hashFor('home');
     document.querySelectorAll('[data-back]').forEach((a) => { a.href = hashFor('home'); });
   }
@@ -148,7 +144,8 @@
     for (const k of Object.keys(OWN)) $(`${k}View`).hidden = v !== k;
     $('aboutView').hidden = v !== 'about';
     $('moodleView').hidden = v !== 'moodle';
-    $('refs').hidden = v === 'about' || v === 'moodle';
+    $('refs').hidden = v === 'home' || v === 'moodle';
+    if (v === 'home') window.PCHome.renderHome($('homeView'), { lang: state.lang, t });
     if (v === 'practice') practice.render();
     if (OWN[v]) own[v].render();
     if (v === 'about') window.PCAbout.renderAbout($('aboutBody'), state.lang);
@@ -201,6 +198,11 @@
       });
     }
     window.PCCompare.init({ onChange: () => { if (state.view === 'compare') { writeHash(); updateLinks(); } } });
+    // Saltos dentro de la portada: con botones, porque el hash guarda el estado de la herramienta.
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-scroll]'); const to = b && $(b.dataset.scroll);
+      if (to) { to.scrollIntoView(); to.focus({ preventScroll: true }); }
+    });
     document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
       state.lang = b.dataset.lang;
       applyStaticText();
