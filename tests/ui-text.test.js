@@ -51,7 +51,7 @@ test('formato: coma decimal en español y punto en inglés', () => {
 });
 
 test('textos de los módulos: mismas claves en español e inglés', () => {
-  for (const file of ['../js/modules/evm-text.js', '../js/modules/es-text.js', '../js/modules/edm-text.js', '../js/modules/practice-text.js']) {
+  for (const file of ['../js/modules/start-text.js', '../js/modules/evm-text.js', '../js/modules/es-text.js', '../js/modules/edm-text.js', '../js/modules/practice-text.js']) {
     const { TEXT } = require(file);
     assert.deepEqual(Object.keys(TEXT.en).sort(), Object.keys(TEXT.es).sort(), file);
     for (const lang of ['es', 'en']) for (const [k, v] of Object.entries(TEXT[lang])) assert.ok(v.length > 0, `${file} ${lang}.${k}`);

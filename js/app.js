@@ -9,7 +9,7 @@
   const P = window.PCProject;
   const I = window.PCI18n;
 
-  const VIEWS = ['home', 'evm', 'es', 'edm', 'compare', 'practice', 'adv', 'about', 'moodle'];
+  const VIEWS = ['home', 'start', 'evm', 'es', 'edm', 'compare', 'practice', 'adv', 'about', 'moodle'];
   const MODULES = {
     evm: { title: 'modEvmTitle', lead: 'modEvmLead', render: (c, a) => window.PCModuleEVM.render(c, a) },
     es: { title: 'modEsTitle', lead: 'modEsLead', render: (c, a) => (window.PCModuleES ? window.PCModuleES.render(c, a) : soon(c, a)) },
@@ -54,6 +54,7 @@
     state.practice.gen = h.get('v') === 'practice' && h.get('g') !== null ? h.get('g') : null;
     if (h.get('b') !== null) state.practice.blocks = h.get('b').split('.').filter((b) => ['evm', 'es', 'edm'].includes(b));
     if (state.view === 'adv') window.PCModuleAdvanced.setFromHash(h);
+    if (state.view === 'start') window.PCModuleStart.setFromHash(h);
     state.rawHash = h;
     return h;
   }
@@ -64,6 +65,11 @@
     if (view === 'adv') {
       const ap = window.PCModuleAdvanced.params();
       for (const k of Object.keys(ap)) h.set(k, ap[k]);
+      return `#${h}`;
+    }
+    if (view === 'start') {
+      const sp = window.PCModuleStart.params();
+      for (const k of Object.keys(sp)) h.set(k, sp[k]);
       return `#${h}`;
     }
     if (view === 'practice') {
@@ -104,6 +110,7 @@
   let editor = null;
   let practice = null;
   let advanced = null;
+  let start = null;
 
   function renderModule() {
     const mod = MODULES[state.view];
@@ -134,11 +141,13 @@
     $('compareView').hidden = v !== 'compare';
     $('practiceView').hidden = v !== 'practice';
     $('advView').hidden = v !== 'adv';
+    $('startView').hidden = v !== 'start';
     $('aboutView').hidden = v !== 'about';
     $('moodleView').hidden = v !== 'moodle';
     $('refs').hidden = v === 'about' || v === 'moodle';
     if (v === 'practice') practice.render();
     if (v === 'adv') advanced.render();
+    if (v === 'start') start.render();
     if (v === 'about') window.PCAbout.renderAbout($('aboutBody'), state.lang);
     if (v === 'moodle') window.PCMoodlePage.render($('moodleBody'), state.lang);
     window.PCAbout.renderFooter($('siteFoot'), state.lang);
@@ -183,6 +192,10 @@
     });
     advanced = window.PCModuleAdvanced.create($('advBody'), {
       t, lang: () => state.lang, onChange: () => { writeHash(); updateLinks(); },
+    });
+    start = window.PCModuleStart.create($('startBody'), {
+      lang: () => state.lang, onChange: () => { writeHash(); updateLinks(); },
+      go: (v) => { location.hash = hashFor(v); },
     });
     window.PCCompare.init({ onChange: () => { if (state.view === 'compare') { writeHash(); updateLinks(); } } });
     document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {

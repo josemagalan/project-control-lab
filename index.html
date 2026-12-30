@@ -16,6 +16,7 @@
         <span data-i18n="brand">Control integrado de proyectos</span>
       </a>
       <nav class="modnav" aria-label="Módulos" id="modnav">
+        <a href="#v=start" data-v="start" data-i18n="modStartTitle">¿Cómo va el proyecto?</a>
         <a href="#v=evm" data-v="evm" data-i18n="modEvmTitle">Valor ganado</a>
         <a href="#v=es" data-v="es" data-i18n="modEsTitle">Programación ganada</a>
         <a href="#v=edm" data-v="edm" data-i18n="modEdmTitle">Duración ganada</a>
@@ -36,6 +37,7 @@
         <p class="lead" data-i18n="homeLead"></p>
       </section>
       <div class="mod-grid">
+        <a class="mod-card" data-v="start" href="#v=start" style="--k: var(--c-ac)"><span class="mod-key"></span><h2 data-i18n="modStartTitle"></h2><p data-i18n="modStartSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
         <a class="mod-card" data-v="evm" href="#v=evm" style="--k: var(--c-evm)"><span class="mod-key"></span><h2 data-i18n="modEvmTitle"></h2><p data-i18n="modEvmSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
         <a class="mod-card" data-v="es" href="#v=es" style="--k: var(--c-es)"><span class="mod-key"></span><h2 data-i18n="modEsTitle"></h2><p data-i18n="modEsSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
         <a class="mod-card" data-v="edm" href="#v=edm" style="--k: var(--c-edm)"><span class="mod-key"></span><h2 data-i18n="modEdmTitle"></h2><p data-i18n="modEdmSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
@@ -66,6 +68,15 @@
       </section>
       <section class="card editor" id="editor"></section>
       <div id="modBody"></div>
+    </main>
+
+    <main id="startView" hidden>
+      <section class="hero">
+        <p class="eyebrow" data-i18n="eyebrow">Herramienta docente</p>
+        <h1 data-i18n="modStartTitle">¿Cómo va el proyecto?</h1>
+        <p class="lead" data-i18n="modStartLead"></p>
+      </section>
+      <div id="startBody"></div>
     </main>
 
     <main id="practiceView" hidden>
@@ -211,6 +222,9 @@
   <script src="js/core/project.js"></script>
   <script src="js/ui/editor.js"></script>
   <script src="js/modules/ui-kit.js"></script>
+  <script src="js/core/start.js"></script>
+  <script src="js/modules/start-text.js"></script>
+  <script src="js/modules/start.js"></script>
   <script src="js/modules/evm-text.js"></script>
   <script src="js/modules/evm.js"></script>
   <script src="js/modules/es-text.js"></script>
