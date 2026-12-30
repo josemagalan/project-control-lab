@@ -30,7 +30,7 @@
     edm: { title: 'modEdmTitle', lead: 'modEdmLead', render: (c, a) => (window.PCModuleEDM ? window.PCModuleEDM.render(c, a) : soon(c, a)) },
   };
 
-  const state = { lang: 'es', view: 'home', project: P.fromExample('late'), AT: 6, extra: {}, practice: { seed: 1, level: 'medium', blocks: ['evm', 'es', 'edm'], gen: null } };
+  const state = { lang: 'es', view: 'home', project: P.fromExample('late'), AT: 6, extra: {}, practice: { seed: 1, level: 'easy', blocks: ['evm'], gen: null } };
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I.t(state.lang, key, params);
 
@@ -63,6 +63,11 @@
     state.extra = { pf: h.get('pf'), tab: h.get('tab') };
     const seed = window.PCPractice.normalizeSeed(h.get('seed'));
     if (seed !== null) state.practice.seed = seed;
+    // Un enlace antiguo con número de ejercicio y sin nivel o bloques conserva los valores de entonces.
+    if (h.get('v') === 'practice' && seed !== null) {
+      if (h.get('lvl') === null) state.practice.level = 'medium';
+      if (h.get('b') === null) state.practice.blocks = ['evm', 'es', 'edm'];
+    }
     if (['easy', 'medium', 'hard'].includes(h.get('lvl'))) state.practice.level = h.get('lvl');
     // Versión del generador con que se creó el enlace (null si no la lleva).
     state.practice.gen = h.get('v') === 'practice' && h.get('g') !== null ? h.get('g') : null;
@@ -94,6 +99,7 @@
       h.set('p', fromModule ? project.exampleId : cp.p);
       h.set('at', fromModule ? AT : cp.at);
       h.set('pf', cp.pf); h.set('tab', cp.tab);
+      if (state.view === 'compare' && cp.r !== undefined) h.set('r', cp.r);
       h.delete('c');
     }
     return `#${h}`;

@@ -16,9 +16,34 @@
     es: 'var(--c-es)', edm: 'var(--c-edm)', jacob: 'var(--c-jacob)',
   };
 
-  const state = { lang: 'es', project: X.examples[0], AT: 1, pf: 'index', tab: 'evm', playing: null, tableOpen: false };
+  const state = { lang: 'es', project: X.examples[0], AT: 1, pf: 'index', tab: 'evm', playing: null, tableOpen: false, blind: false, limit: null, guess: null, revealed: false, msg: '' };
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I.t(state.lang, key, params);
+
+  // ---- Pronóstico sin desenlace -----------------------------------------------------
+  // r=0 en la URL oculta todo lo posterior a la semana en que se entra (limit): fecha y coste
+  // reales, pistas, series y la escala de los ejes, que también delataría el final.
+
+  const lastAT = () => (state.blind ? state.limit : E.reportedPeriods(state.project));
+
+  /** Semana de partida: nunca la del cierre ni posterior al plan. */
+  function guessWeek(at) {
+    const p = state.project;
+    const top = Math.min(E.plannedDuration(p), E.reportedPeriods(p)) - 1;
+    return at >= 1 && at <= top ? at : Math.min(top, defaultAT(p));
+  }
+
+  function startGuess(at) {
+    stop();
+    state.blind = true; state.revealed = false; state.guess = null; state.msg = '';
+    state.limit = guessWeek(at);
+    state.AT = state.limit;
+  }
+
+  function endGuess(revealed) {
+    state.blind = false; state.revealed = revealed; state.msg = '';
+    state.AT = state.limit;
+  }
 
   // ---- URL ----------------------------------------------------------------------
 
@@ -27,16 +52,21 @@
   function readParams(h) {
     if (I.languages.includes(h.get('lang'))) state.lang = h.get('lang');
     const p = X.byId(h.get('p'));
+    const before = state.project;
     if (p) state.project = p;
     const N = E.reportedPeriods(state.project);
     const at = parseInt(h.get('at'), 10);
     state.AT = Number.isInteger(at) && at >= 1 && at <= N ? at : Math.min(N, defaultAT(state.project));
+    const blind = h.get('r') === '0';
+    const same = before === state.project && state.blind && state.AT <= state.limit;
+    if (blind && !same) startGuess(state.AT);
+    else if (!blind && (state.blind || before !== state.project)) { state.blind = false; state.revealed = false; }
     if (h.get('pf') === 'pf1' || h.get('pf') === 'index') state.pf = h.get('pf');
     if (['evm', 'es', 'edm', 'fc'].includes(h.get('tab'))) state.tab = h.get('tab');
   }
 
   function params() {
-    return { p: state.project.id, at: state.AT, pf: state.pf, tab: state.tab };
+    return { p: state.project.id, at: state.AT, pf: state.pf, tab: state.tab, ...(state.blind ? { r: 0 } : {}) };
   }
 
   function writeHash() {
@@ -127,7 +157,8 @@
     const p = state.project;
     const lang = state.lang;
     const AT = state.AT;
-    const xMax = Math.max(s.PD, s.N);
+    // A ciegas, los ejes dejan sitio de sobra tras el plan y no dependen de los datos futuros.
+    const xMax = state.blind ? Math.ceil(s.PD * 1.4) : Math.max(s.PD, s.N);
     const money = (v) => F.money(lang, v);
     const wk = (x) => `${t('week')} ${x}`;
     const upTo = (arr, key) => arr.filter((r) => r.t <= AT).map((r) => ({ x: r.t, y: r[key] }));
@@ -147,7 +178,7 @@
       { label: 'PV', color: COLORS.plan }, { label: 'EV', color: COLORS.evm }, { label: 'AC', color: COLORS.ac },
       { label: 'ES', color: COLORS.es },
     ]);
-    const costMax = Math.max(s.BAC, ...s.actual.map((r) => r.AC));
+    const costMax = state.blind ? s.BAC * 1.25 : Math.max(s.BAC, ...s.actual.map((r) => r.AC));
     window.PCLines.render($('costChart'), {
       height: 300, xMax, yMax: costMax * 1.05, yFormat: (v) => F.num(lang, v, 0), ariaLabel: t('costAria'),
       series: [
@@ -196,7 +227,8 @@
     });
 
     // Índices
-    const ms = s.metrics;
+    const ms = state.blind ? s.metrics.filter((r) => r.AT <= state.limit) : s.metrics;
+    const AD = state.blind ? null : s.AD;
     // Orden de dibujo: DPI (ancha) debajo de SPI(t) debajo de SPI, para que se vean si coinciden.
     const idxSeries = [
       { key: 'DPI', label: 'DPI', color: COLORS.edm, width: 7 },
@@ -237,11 +269,11 @@
     const fcOrder = [fcSeries[2], fcSeries[0], fcSeries[3], fcSeries[1]];
     C.legend($('fcLegend'), fcOrder.map((d) => ({ label: d.label, color: d.color })));
     const fcVals = ms.flatMap((r) => fcSeries.map((d) => d.pick(r.durationEAC))).filter((v) => v !== null && Number.isFinite(v));
-    const fcTop = Math.min(Math.max(...fcVals, s.AD || 0, s.PD) * 1.05, 2.2 * Math.max(s.PD, s.AD || 0));
+    const fcTop = Math.min(Math.max(...fcVals, AD || 0, s.PD) * 1.05, 2.2 * Math.max(s.PD, AD || 0));
     const fcBottom = Math.max(0, Math.min(...fcVals, s.PD) * 0.9);
     const clip = (v) => (v === null || !Number.isFinite(v) || v > fcTop || v < fcBottom ? null : v);
     const refs = [{ y: s.PD, label: t('plannedDurationRef', { v: s.PD }) }];
-    if (s.AD !== null && s.AD !== s.PD) refs.push({ y: s.AD, label: t('actualDurationRef', { v: s.AD }) });
+    if (AD !== null && AD !== s.PD) refs.push({ y: AD, label: t('actualDurationRef', { v: AD }) });
     window.PCLines.render($('fcChart'), {
       height: 300, xMax, yMin: fcBottom, yMax: fcTop, yFormat: (v) => F.num(lang, v, 0), ariaLabel: t('fcAria'),
       series: fcSeries.map((d) => ({
@@ -261,7 +293,7 @@
   // ---- Paso a paso -----------------------------------------------------------------
 
   function renderSteps() {
-    const r = window.PCNarration.build(state.project, state.AT, state.lang, F, state.pf);
+    const r = window.PCNarration.build(state.project, state.AT, state.lang, F, state.pf, { hideOutcome: state.blind });
     $('stepsTitle').textContent = t('stepsTitle', { n: state.AT });
     const tabs = $('stepsTabs');
     tabs.textContent = '';
@@ -317,7 +349,7 @@
     const thead = table.createTHead().insertRow();
     for (const [h] of cols) { const th = document.createElement('th'); th.scope = 'col'; th.textContent = h; thead.appendChild(th); }
     const tb = table.createTBody();
-    for (const r of s.metrics) {
+    for (const r of s.metrics.filter((x) => x.AT <= lastAT())) {
       const tr = tb.insertRow();
       if (r.AT === state.AT) tr.className = 'current';
       for (const [, f] of cols) { const td = tr.insertCell(); td.textContent = f(r); }
@@ -333,7 +365,7 @@
     const s = E.series(p);
     const m = E.metricsAt(p, state.AT);
     const range = $('atRange');
-    range.max = String(s.N);
+    range.max = String(lastAT());
     range.value = String(state.AT);
     $('atOut').textContent = t('weekN', { n: state.AT });
 
@@ -345,7 +377,10 @@
     b.textContent = s.AD !== null ? t('actualSummary', { ad: s.AD }) : t('actualOpen', { n: s.N });
     const c = document.createElement('span');
     c.textContent = p.description[state.lang];
-    sum.append(a, b, c);
+    sum.append(...(state.blind ? [a] : [a, b, c]));
+    $('playBtn').hidden = state.blind;
+    $('lesson').hidden = state.blind;
+    renderGuess(s);
     const o = E.outcome(p, state.AT);
     const oBox = $('compareOutcome');
     oBox.textContent = '';
@@ -360,8 +395,7 @@
   }
 
   function setAT(v) {
-    const N = E.reportedPeriods(state.project);
-    state.AT = Math.max(1, Math.min(N, v));
+    state.AT = Math.max(1, Math.min(lastAT(), v));
     writeHash();
     render();
   }
@@ -371,11 +405,90 @@
     $('playBtn').textContent = t('play');
   }
 
+  /** Formulario del pronóstico o, una vez destapado, su comparación con lo que pasó. */
+  function renderGuess(s) {
+    const K = window.PCKit; const P = window.PCPractice; const p = state.project; const lang = state.lang;
+    const btn = $('guessBtn');
+    btn.textContent = t(state.blind ? 'guessExit' : 'guessStart');
+    btn.setAttribute('aria-pressed', String(state.blind));
+    const box = $('guessBox');
+    // Al mover la fecha se redibuja todo menos el formulario, para no perder lo que se está escribiendo.
+    const key = `${lang}|${p.id}|${state.blind}|${state.limit}|${state.revealed}|${state.msg}`;
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.textContent = '';
+    const unit = p.unit || p.periodUnit || 'week';
+    const units = t(`unit_${unit}`);
+    const g = state.guess || (state.guess = { time: '', cost: '', why: '' });
+    if (state.blind) {
+      const c = K.el('section', 'card');
+      c.append(K.el('h2', null, t('guessTitle')), K.p(t('guessLead', { at: state.limit, pd: s.PD, units, bac: F.money(lang, s.BAC) })));
+      const form = K.el('form', 'guess-form');
+      const field = (id, label, el, prop) => {
+        const f = K.el('div', 'field'); const l = K.el('label', null, label); l.htmlFor = id;
+        el.id = id; el.value = g[prop]; el.addEventListener('input', () => { g[prop] = el.value; const n = $('guessMsg'); if (n) { n.remove(); $('guessTime').removeAttribute('aria-invalid'); } });
+        f.append(l, el); return f;
+      };
+      const input = () => { const i = K.el('input', 'cell-in pr-in'); i.type = 'text'; i.inputMode = 'decimal'; i.autocomplete = 'off'; return i; };
+      const time = input(); const why = K.el('textarea'); why.rows = 2;
+      const go = K.el('button', 'btn primary', t('guessShow')); go.type = 'submit';
+      const err = K.el('p', 'st-verdict bad', state.msg); err.id = 'guessMsg'; err.setAttribute('role', 'alert');
+      if (state.msg) { time.setAttribute('aria-invalid', 'true'); time.setAttribute('aria-describedby', 'guessMsg'); }
+      form.append(field('guessTime', t('guessTime', { units }), time, 'time'), field('guessCost', t('guessCost'), input(), 'cost'), field('guessWhy', t('guessWhy'), why, 'why'), go);
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const v = P.parseNum(lang, g.time); const c2 = P.parseNum(lang, g.cost);
+        if (v === null || v <= 0) state.msg = t('guessNeed');
+        else if (g.cost.trim() && (c2 === null || c2 <= 0)) state.msg = t('guessNeedCost');
+        else { g.v = v; g.c = c2; endGuess(true); }
+        writeHash(); render();
+        const n = state.revealed ? $('guessResult') : $('guessTime');
+        if (n) n.focus();
+      });
+      c.append(form);
+      if (state.msg) c.append(err);
+      c.append(K.p(t('guessPrivate'), 'f-note'));
+      box.append(c);
+    } else if (state.revealed && g.v) {
+      const m = E.metricsAt(p, state.limit); const d = m.durationEAC;
+      const c = K.el('section', 'card');
+      const h = K.el('h2', null, t('guessResult')); h.id = 'guessResult'; h.tabIndex = -1;
+      const n1 = (v) => F.num(lang, v, Number.isInteger(v) ? 0 : 1);
+      const signed = (v, f) => (Math.abs(v) < 1e-9 ? '0' : `${v > 0 ? '+' : '−'}${f(Math.abs(v))}`);
+      const money = (v) => F.money(lang, v);
+      const table = (caption, heads, rows) => {
+        const w = K.el('div', 'table-wrap'); const tb = K.el('table', 'mini-table cmp'); tb.append(K.el('caption', null, caption));
+        const hr = tb.createTHead().insertRow(); for (const x of heads) { const th = K.el('th', null, x); th.scope = 'col'; hr.append(th); }
+        const body = tb.createTBody(); for (const r of rows) { const tr = body.insertRow(); for (const x of r) tr.insertCell().textContent = x; }
+        w.append(tb); return w;
+      };
+      c.append(h);
+      const times = [[t('guessYou'), g.v], [t('pvMethod'), d.pv.spi], [t('es'), d.es.spi], [t('edm'), d.edm.dpi]].filter((r) => r[1] !== null);
+      if (s.AD !== null) {
+        c.append(K.p(t('guessReal', { ad: s.AD, units, ac: money(E.ac(p, s.AD)) })));
+        c.append(table(t('guessCapT', { at: state.limit }), ['', t('guessColF', { units }), t('guessColE')], times.map(([a, v]) => [a, n1(v), signed(Math.round((v - s.AD) * 10) / 10, n1)])));
+        const costs = [[t('guessYou'), g.c], ['BAC/CPI', m.costEAC.cpi]].filter((r) => r[1] !== null && r[1] !== undefined);
+        if (g.c) c.append(table(t('guessCapC'), ['', t('guessColC'), t('guessColE')], costs.map(([a, v]) => [a, money(v), signed(Math.round(v - E.ac(p, s.AD)), money)])));
+      }
+      if (g.why.trim()) c.append(K.p(t('guessYourWhy', { why: g.why.trim() })));
+      c.append(K.p(t('guessThink')));
+      box.append(c);
+    }
+  }
+
   function bind() {
+    $('guessBtn').addEventListener('click', () => {
+      if (state.blind) endGuess(false); else startGuess(state.AT);
+      writeHash(); render();
+      const n = state.blind ? $('guessTime') : $('guessBtn');
+      if (n) n.focus();
+    });
     $('projectSel').addEventListener('change', (ev) => {
       stop();
       state.project = X.byId(ev.target.value);
       state.AT = Math.min(E.reportedPeriods(state.project), defaultAT(state.project));
+      state.revealed = false;
+      if (state.blind) startGuess(state.AT);
       writeHash();
       render();
     });

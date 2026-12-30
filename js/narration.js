@@ -85,7 +85,7 @@
     return nz.length === 1 ? f(total) : `${nz.map(f).join(' + ')} = ${f(total)}`;
   }
 
-  function build(project, AT, lang, fmt, pfMode) {
+  function build(project, AT, lang, fmt, pfMode, { hideOutcome = false } = {}) {
     const E = root.PCEngine || require('./core/engine.js');
     const L = TEXT[lang] || TEXT.es;
     const m = E.metricsAt(project, AT);
@@ -160,7 +160,8 @@
         : { text: L.fcEDM, formula: `EDAC(t) = AT + (PD − ED(t)) = ${AT} + (${m.PD} − ${n2(m.EDt)}) = ${n2(d.edm.pf1)}` },
     ];
     const AD = E.actualDuration(project);
-    if (AD !== null) {
+    // En el modo pronóstico no se adelanta ni la duración real ni si el proyecto llegó a terminar.
+    if (hideOutcome) { /* sin desenlace */ } else if (AD !== null) {
       const v = useIdx ? [d.pv.spi, d.ed.spi, d.es.spi, d.edm.dpi] : [d.pv.pf1, d.ed.pf1, d.es.pf1, d.edm.pf1];
       const err = (f) => (f === null ? '—' : `${f - AD >= 0 ? '+' : ''}${n2(f - AD)}`);
       fc.push({ text: fill(L.fcActual, { ad: AD, at: AT }), formula: `PV ${err(v[0])}   ·   Jacob ${err(v[1])}   ·   ES ${err(v[2])}   ·   EDM ${err(v[3])}` });

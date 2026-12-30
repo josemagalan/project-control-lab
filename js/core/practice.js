@@ -245,6 +245,18 @@
     return { items: out, score: { ok, total } };
   }
 
+  /** Recuento para el marcador: lo que falta por responder no es un fallo. items: resultado de check. */
+  function tally(items, blocks = BLOCKS) {
+    const out = { ok: 0, review: 0, empty: 0, total: 0 };
+    for (const it of [...ITEMS, ...CHOICES]) {
+      if (!blocks.includes(it.block)) continue;
+      out.total++;
+      const s = items[it.key] ? items[it.key].status : 'empty';
+      if (s === 'ok') out.ok++; else if (s === 'empty') out.empty++; else out.review++;
+    }
+    return out;
+  }
+
   /** Respuestas correctas (para tests y para «ver solución»). */
   function solution(ex) {
     const m = E.metricsAt(ex.project, ex.AT);
@@ -290,7 +302,7 @@
     return lang === 'en' ? s : s.replace('.', ',');
   }
 
-  const api = { LEVELS, BLOCKS, ITEMS, CHOICES, MISTAKES, DECISION_GAP, SEED_MAX, GENERATOR, generate, check, solution, parseNum, formatAnswer, normalizeSeed, within, tolerance };
+  const api = { LEVELS, BLOCKS, ITEMS, CHOICES, MISTAKES, DECISION_GAP, SEED_MAX, GENERATOR, generate, check, tally, solution, parseNum, formatAnswer, normalizeSeed, within, tolerance };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PCPractice = api;
 })(this);

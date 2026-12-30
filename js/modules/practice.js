@@ -105,6 +105,7 @@
       const bf = K.el('div', 'field'); bf.append(K.el('span', 'label', L.blocks), blocksBox);
       const seedField = field(L.seed, seed, 'prSeed'); seedField.append(seedMsg);
       ctrl.append(field(L.level, lvl, 'prLevel'), seedField, bf, field(' ', btns));
+      if (st.level === 'easy' && st.blocks.length === 1 && st.blocks[0] === 'evm') ctrl.append(K.el('p', 'f-note pr-short', L.shortNote));
       container.append(ctrl);
 
       // ---- Enunciado
@@ -141,6 +142,25 @@
         root.PCGantt.render(gantt, { project, AT, xMax: Math.max(m.PD, AT) + 1, lang, t: ctx.t, fmt: F, planOnly: true, ariaLabel: L.stmtTitle });
         return;
       }
+
+      const score = (blocks) => fill(L.score, PR.tally(S.result.items, blocks));
+      // Tras rehacer la vista, el foco vuelve al mismo botón (no se pierde en el documento).
+      const mk = (txt, cls, fn, act) => {
+        const x = K.el('button', `btn ${cls || ''}`, txt); x.type = 'button'; x.dataset.act = act;
+        x.addEventListener('click', () => {
+          fn();
+          const n = container.querySelector(`[data-act="${act}"]`);
+          if (n) n.focus();
+        });
+        return x;
+      };
+      const doCheck = (blocks = st.blocks) => {
+        // Releer las casillas por si el navegador las rellenó sin evento input.
+        container.querySelectorAll('.pr-in').forEach((n) => { S.answers[`raw_${n.dataset.key}`] = n.value; S.answers[n.dataset.key] = PR.parseNum(lang, n.value); });
+        // Comprobar un bloque conserva la corrección de los demás.
+        const r = PR.check(ex, S.answers, blocks);
+        S.result = { items: { ...(S.result && blocks !== st.blocks ? S.result.items : {}), ...r.items } };
+      };
 
       // ---- Casillas
       const statusFor = (key) => (S.result && S.result.items[key]) || null;
@@ -219,35 +239,26 @@
           fs.setAttribute('aria-describedby', `${ch.decision ? `pr-${ch.key}-rule ` : ''}pr-${ch.key}-st`);
           card.append(fs);
         }
+        if (st.blocks.length > 1) {
+          const row = K.el('div', 'btn-row pr-block-check');
+          row.append(mk(L.checkBlock, '', () => { doCheck([b]); render(); announce(score([b])); }, `check-${b}`));
+          if (S.result && Object.keys(S.result.items).some((k) => [...PR.ITEMS, ...PR.CHOICES].some((x) => x.key === k && x.block === b))) row.append(K.el('span', 'pr-score', score([b])));
+          card.append(row);
+        }
         container.append(card);
       }
 
       // ---- Acciones
       const bar = K.el('section', 'card pr-actions');
-      // Tras rehacer la vista, el foco vuelve al mismo botón (no se pierde en el documento).
-      const mk = (txt, cls, fn, act) => {
-        const x = K.el('button', `btn ${cls || ''}`, txt); x.type = 'button'; x.dataset.act = act;
-        x.addEventListener('click', () => {
-          fn();
-          const n = container.querySelector(`[data-act="${act}"]`);
-          if (n) n.focus();
-        });
-        return x;
-      };
-      const doCheck = () => {
-        // Releer las casillas por si el navegador las rellenó sin evento input.
-        container.querySelectorAll('.pr-in').forEach((n) => { S.answers[`raw_${n.dataset.key}`] = n.value; S.answers[n.dataset.key] = PR.parseNum(lang, n.value); });
-        S.result = PR.check(ex, S.answers, st.blocks);
-      };
       const row = K.el('div', 'btn-row');
       row.append(
-        mk(L.check, 'primary', () => { doCheck(); render(); announce(fill(L.score, S.result.score)); }, 'check'),
+        mk(L.check, 'primary', () => { doCheck(); render(); announce(score(st.blocks)); }, 'check'),
         mk(S.hints ? L.hideHints : L.hints, '', () => { S.hints = !S.hints; render(); }, 'hints'),
         mk(S.solution ? L.hideSol : L.showSol, '', () => { doCheck(); S.solution = !S.solution; render(); }, 'sol'),
         mk(L.reset, '', () => { S.answers = {}; S.result = null; S.solution = false; render(); announce(''); }, 'reset'),
       );
       bar.append(row);
-      if (S.result) bar.append(K.el('p', 'pr-score', fill(L.score, S.result.score)));
+      if (S.result) bar.append(K.el('p', 'pr-score', score(st.blocks)));
       bar.append(K.el('p', 'f-note', L.tolNote));
       container.append(bar);
 

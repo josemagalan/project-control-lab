@@ -201,3 +201,11 @@ test('previsiones: cada casilla de EAC, IEAC(t) y EDAC(t) dice el supuesto', () 
     assert.match(L.as_EAC, /PF = CPI/); assert.match(L.as_IEAC, /PF = SPI\(t\)/); assert.match(L.as_EDAC, /PF = DPI/);
   }
 });
+
+test('marcador: lo que falta por responder no cuenta como fallo', () => {
+  const ex = PR.generate(1, 'easy');
+  const sol = PR.solution(ex);
+  const r = PR.check(ex, { PV: sol.PV, EV: sol.EV + 5000 }, ['evm']);
+  assert.deepEqual(PR.tally(r.items, ['evm']), { ok: 1, review: 1, empty: 12, total: 14 });
+  assert.equal(PR.tally(r.items).empty, PR.ITEMS.length + PR.CHOICES.length - 2, 'los bloques sin comprobar están pendientes');
+});

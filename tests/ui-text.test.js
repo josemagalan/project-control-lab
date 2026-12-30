@@ -86,3 +86,12 @@ test('menú y portada: todos los módulos una vez, con textos, dibujo y capítul
     for (const m of H.ITEMS) { assert.ok(H.TEXT[lang].q[m.v] && H.ART[m.v], m.v); for (const k of [m.nav, m.title, m.sub]) assert.ok(I.dict[lang][k], k); assert.ok(m.page.startsWith(String(m.ch).padStart(2, '0')), m.v); }
   }
 });
+
+test('narración sin desenlace: no dice la duración real ni si el proyecto terminó', () => {
+  for (const p of X.examples) for (const lang of I.languages) for (let AT = 1; AT <= E.reportedPeriods(p); AT++) {
+    const full = N.build(p, AT, lang, F, 'index').groups.fc;
+    const blind = N.build(p, AT, lang, F, 'index', { hideOutcome: true }).groups.fc;
+    assert.equal(blind.length, full.length - 1);
+    assert.deepEqual(blind, full.slice(0, -1));
+  }
+});

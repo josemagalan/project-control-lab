@@ -37,8 +37,8 @@
       prev: 'Anterior', next: 'Siguiente', book: 'En el libro: cap. {n}',
       kicker: 'Mide · Interpreta · Decide', t1: 'Laboratorio de', t2: 'control de proyectos.',
       lead: 'Cómo va un proyecto en marcha, cuánto costará, cuándo acabará y qué se puede hacer. Aprende a responder con valor ganado, programación ganada y duración ganada sobre los mismos datos.',
-      begin: 'Empezar por el principio', readBook: 'Leer el libro', choose: 'Elige un módulo', calc: 'Calcular desde los datos',
-      note: '¿Empiezas de cero? El primer módulo presenta tres obras que han gastado lo mismo y van de forma muy distinta.',
+      begin: 'Resolver el primer caso', readBook: 'Leer el libro', choose: 'Elige un módulo', calc: 'Calcular desde los datos',
+      caseQ: 'En la obra de una nave se han gastado {d} menos de lo previsto y el cliente quiere destinarlos a mejores acabados. ¿Le dirías que sí?', caseN: 'Es el primer caso. No hace falta saber nada antes.',
       figTitle: 'Reforma de una oficina', figWhen: 'semana {n}', figAlt: 'Curvas del plan, el valor ganado y el coste real de la reforma de una oficina en la semana {n}',
       figCap: 'Lleva {t} semanas de retraso y {c} de sobrecoste.', plannedL: 'Plan (PV)', earnedL: 'Ganado (EV)', costL: 'Coste (AC)',
       modTitle: '12+1 módulos. Del plan a la decisión.', modNote: 'Abiertos · Interactivos · ES / EN', open: 'Abrir',
@@ -60,8 +60,8 @@
       prev: 'Previous', next: 'Next', book: 'In the book (in Spanish): ch. {n}',
       kicker: 'Measure · Interpret · Decide', t1: 'Project control', t2: 'laboratory.',
       lead: 'How a project under way is doing, what it will cost, when it will end and what can be done. Learn to answer with earned value, earned schedule and earned duration on the same data.',
-      begin: 'Start at the beginning', readBook: 'Read the book (in Spanish)', choose: 'Choose a module', calc: 'Work from the raw data',
-      note: 'New to this? The first module shows three sites that have spent the same and are doing very differently.',
+      begin: 'Solve the first case', readBook: 'Read the book (in Spanish)', choose: 'Choose a module', calc: 'Work from the raw data',
+      caseQ: 'A small building project has spent {d} less than planned and the client wants to put that money into better finishes. Would you say yes?', caseN: 'This is the first case. You do not need to know anything beforehand.',
       figTitle: 'Office refurbishment', figWhen: 'week {n}', figAlt: 'Curves of the plan, earned value and actual cost of the office refurbishment at week {n}',
       figCap: 'It is {t} weeks late and {c} over cost.', plannedL: 'Plan (PV)', earnedL: 'Earned (EV)', costL: 'Cost (AC)',
       modTitle: '12+1 modules. From the plan to the decision.', modNote: 'Open · Interactive · ES / EN', open: 'Open',
@@ -131,14 +131,15 @@
   }
 
   function renderHome(container, { lang, t }) {
+    const site = root.PCStart.site(1); const d = root.PCFormat.money(lang, site.planned - site.spent);
     const T = TEXT[lang]; const box = ([a, b]) => `<li><strong>${esc(a)}</strong><span>${esc(b)}</span></li>`;
     const heads = { plan: T.gPlan, methods: T.gMethods, act: T.gAct, train: T.gTrain, more: T.gMore };
     container.innerHTML = `
       <section class="home-hero"><div class="hero-copy"><p class="eyebrow">${esc(T.kicker)}</p>
         <h1>${esc(T.t1)}<br><span class="accent">${esc(T.t2)}</span></h1><p class="lead">${esc(T.lead)}</p>
+        <div class="hero-case"><p class="hero-q">${esc(fill(T.caseQ, { d }))}</p><p>${esc(T.caseN)}</p></div>
         <div class="hero-buttons"><a class="button" data-v="start" href="#v=start">${esc(T.begin)} <span aria-hidden="true">→</span></a><a class="button secondary" href="${BOOK}" target="_blank" rel="noopener" hreflang="es">${esc(T.readBook)} <span aria-hidden="true">↗</span></a></div>
-        <div class="hero-links"><button type="button" class="linkish" data-scroll="modules">${esc(T.choose)} <span aria-hidden="true">↓</span></button><a data-v="data" href="#v=data">${esc(T.calc)} <span aria-hidden="true">→</span></a></div>
-        <p class="hero-note">${esc(T.note)}</p></div>${heroChart(lang, T)}</section>
+        <div class="hero-links"><button type="button" class="linkish" data-scroll="modules">${esc(T.choose)} <span aria-hidden="true">↓</span></button><a data-v="data" href="#v=data">${esc(T.calc)} <span aria-hidden="true">→</span></a></div></div>${heroChart(lang, T)}</section>
       <section id="modules" tabindex="-1"><div class="section-head"><h2>${esc(T.modTitle)}</h2><p>${esc(T.modNote)}</p></div>
         ${GROUPS.map((g) => `<h3 class="group-title">${esc(heads[g.id])}</h3><div class="card-grid n${g.items.length}">${ITEMS.filter((m) => m.group === g.id).map((m) => card(m, lang, t, T)).join('')}</div>${g.id === 'more' ? `<p class="nieto">${esc(T.nieto)}</p>` : ''}`).join('')}</section>
       <section><div class="section-head"><h2>${esc(T.fitTitle)}</h2><p>${esc(T.fitNote)}</p></div>
