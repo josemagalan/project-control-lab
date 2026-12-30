@@ -13,16 +13,16 @@
       { v: 'measure', nav: 'navMeasure', title: 'modMeasureTitle', sub: 'modMeasureSub', ch: 3, page: '03-medir.html' }] },
     { id: 'methods', tone: 'var(--c-edm)', items: [
       { v: 'evm', nav: 'navEvm', title: 'modEvmTitle', sub: 'modEvmSub', ch: 4, page: '04-valor-ganado.html' },
-      { v: 'es', nav: 'navEs', title: 'modEsTitle', sub: 'modEsSub', ch: 5, page: '05-tiempo.html' },
-      { v: 'edm', nav: 'navEdm', title: 'modEdmTitle', sub: 'modEdmSub', ch: 5, page: '05-tiempo.html' },
-      { v: 'compare', nav: 'navCompare', title: 'modCompareTitle', sub: 'modCompareSub', ch: 5, page: '05-tiempo.html' }] },
+      { v: 'es', nav: 'navEs', title: 'modEsTitle', sub: 'modEsSub', ch: 5, page: '05-tiempo.html#sec-tiempo-es' },
+      { v: 'edm', nav: 'navEdm', title: 'modEdmTitle', sub: 'modEdmSub', ch: 5, page: '05-tiempo.html#sec-tiempo-edm' },
+      { v: 'compare', nav: 'navCompare', title: 'modCompareTitle', sub: 'modCompareSub', ch: 10, page: '10-situaciones.html' }] },
     { id: 'act', tone: 'var(--c-es)', items: [
       { v: 'forecast', nav: 'navForecast', title: 'modForecastTitle', sub: 'modForecastSub', ch: 6, page: '06-proyectar.html' },
       { v: 'path', nav: 'navPath', title: 'modPathTitle', sub: 'modPathSub', ch: 7, page: '07-localizar.html' },
       { v: 'decide', nav: 'navDecide', title: 'modDecideTitle', sub: 'modDecideSub', ch: 8, page: '08-decidir.html' }] },
     { id: 'train', tone: 'var(--c-ac)', items: [
-      { v: 'data', nav: 'navData', title: 'modDataTitle', sub: 'modDataSub', ch: 4, page: '04-valor-ganado.html' },
-      { v: 'practice', nav: 'navPractice', title: 'modPracticeTitle', sub: 'modPracticeSub', ch: 10, page: '10-situaciones.html' }] },
+      { v: 'data', nav: 'navData', title: 'modDataTitle', sub: 'modDataSub', ch: 4, page: '04-valor-ganado.html#sec-valor-datos' },
+      { v: 'practice', nav: 'navPractice', title: 'modPracticeTitle', sub: 'modPracticeSub', ch: 13, page: '13-ejercicios.html' }] },
     { id: 'more', tone: 'var(--c-jacob)', items: [
       { v: 'risk', nav: 'navRisk', title: 'modRiskTitle', sub: 'modRiskSub', ch: 11, page: '11-incertidumbre.html' }] },
   ];

@@ -239,7 +239,9 @@ tr.current td { background: var(--grid); font-weight: 650; }
 
 /* Referencias y pie */
 .refs { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
-.refs li { margin-bottom: 4px; }
+.refs li { margin-bottom: 4px; overflow-wrap: anywhere; }
+.refs-more { margin: 10px 0 0; font-size: 14px; }
+.refs a, .refs-more a { color: var(--link); }
 /* Pie común con escudos y página «Acerca de» (como en crossover-ga) */
 .site-foot {
   margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);

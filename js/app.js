@@ -177,7 +177,9 @@
     $('aboutView').hidden = v !== 'about';
     $('moodleView').hidden = v !== 'moodle';
     $('teachView').hidden = v !== 'teach';
-    $('refs').hidden = ['home', 'moodle', 'exam', 'teach'].includes(v);
+    window.PCRefs.render($('refs'), v, {
+      title: t('refsTitle'), more: t('refsMore'), page: (ch) => window.PCHome.BOOK + window.PCHome.ITEMS.find((m) => m.ch === ch).page.split('#')[0],
+    });
     if (v === 'home') window.PCHome.renderHome($('homeView'), { lang: state.lang, t });
     if (v === 'practice') practice.render();
     if (OWN[v]) own[v].render();
