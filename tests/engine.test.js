@@ -302,3 +302,31 @@ test('validación: rechaza presupuestos y costes no finitos', () => {
   assert.ok(E.validateProject(snap(1000, 0.5, Infinity)).some((e) => e.startsWith('badCost')));
   assert.deepEqual(E.validateProject(snap(1000, 0.5, 100)), []);
 });
+
+test('proyecto terminado: resultado real, no el SPI', () => {
+  const X = require('../js/core/examples.js');
+  const r = X.byId('reforma') || X.examples[0];
+  const E2 = require('../js/core/engine.js');
+  assert.equal(E2.outcome(r, 12), null, 'en la semana 12 queda trabajo');
+  const o = E2.outcome(r, 13);
+  assert.equal(o.finish, 13); assert.equal(o.PD, 10); assert.equal(o.late, 3);
+  assert.ok(Math.abs(o.cost - E2.ac(r, 13)) < 1e-9);
+  const custom = { ...r, historyKnown: false };
+  assert.equal(E2.outcome(custom, 13).finish, null, 'con un solo corte no se sabe cuándo acabó');
+});
+
+test('previsión vencida: PD/SPI en la semana 12 de la reforma da una fecha pasada', () => {
+  const X = require('../js/core/examples.js');
+  const E2 = require('../js/core/engine.js');
+  const r = X.examples[0];
+  const v = (at) => E2.metricsAt(r, at).durationEAC.pv.spi;
+  assert.ok(Math.abs(v(12) - 11.538) < 0.01);
+  assert.equal(E2.forecastExpired(r, 12, v(12)), true);
+  assert.equal(E2.forecastExpired(r, 6, v(6)), false);
+  assert.equal(E2.forecastExpired(r, 13, v(13)), false, 'terminado: no hay previsión que caduque');
+  // La programación ganada y la duración ganada nunca dan una fecha pasada mientras queda trabajo.
+  for (const p of X.examples) for (let at = 1; at <= E2.reportedPeriods(p); at++) {
+    const d = E2.metricsAt(p, at).durationEAC;
+    for (const w of [d.es.spi, d.es.pf1, d.edm.dpi, d.edm.pf1]) assert.equal(E2.forecastExpired(p, at, w), false, `${p.id} ${at}`);
+  }
+});

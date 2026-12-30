@@ -112,6 +112,7 @@
       stmt.append(K.el('h2', null, `${L.stmtTitle} · ${L.seed} ${st.seed} (${L[st.level]})`));
       stmt.append(K.p(fill(L.stmt, { n: project.activities.length, units, at: AT })));
       stmt.append(K.p(fill(L.stmtPD, { pd: m.PD, units })));
+      if (st.blocks.length) stmt.append(K.p(L.stmtPF));
       if (st.gen !== null && st.gen !== undefined && String(st.gen) !== String(PR.GENERATOR)) {
         stmt.append(K.aside(null, [K.p(fill(L.genMismatch, { g: st.gen, cur: PR.GENERATOR }))]));
       }
@@ -183,7 +184,15 @@
           if (rs && (rs.status === 'wrong' || rs.status === 'carried')) inp.setAttribute('aria-invalid', 'true');
           const unit = it.kind === 'money' ? '€' : it.kind === 'time' ? units : it.kind === 'int' ? unitOne : '';
           const row = K.el('div', 'pr-row'); row.append(inp, K.el('span', 'pr-unit', unit));
-          cell.append(lab, row);
+          cell.append(lab);
+          // El supuesto de cada previsión va a la vista: con otro PF la respuesta es distinta.
+          const asText = L[`as_${it.key}`];
+          if (asText) {
+            const as = K.el('div', 'pr-assume', asText); as.id = `pr-${it.key}-as`;
+            inp.setAttribute('aria-describedby', `pr-${it.key}-as pr-${it.key}-st`);
+            cell.append(as);
+          }
+          cell.append(row);
           if (S.hints) cell.append(K.el('div', 'pr-hint', L[`hint_${it.key}`]));
           cell.append(statusEl(it.key, it));
           grid.append(cell);

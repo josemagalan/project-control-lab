@@ -179,3 +179,25 @@ test('decisiones: siempre definidas y las tres opciones aparecen en los ejercici
   assert.deepEqual([...seen.decCost].sort(), ['improve', 'keepBudget', 'rebaseline']);
   assert.deepEqual([...seen.decTime].sort(), ['keepPlan', 'recover', 'replan']);
 });
+
+test('decisiones: la regla se aplica a los índices con tres decimales, como se muestran', () => {
+  const ex = PR.generate(15, 'medium');
+  const m = E.metricsAt(ex.project, ex.AT);
+  assert.equal(m.SPIt.toFixed(3), '0.997');
+  assert.equal(PR.solution(ex).decTime, 'recover');
+  const r3 = (x) => Number(x.toFixed(3));
+  for (const level of ['easy', 'medium', 'hard']) for (let s = 1; s <= 1500; s++) {
+    const e = PR.generate(s, level); const q = E.metricsAt(e.project, e.AT); const sol = PR.solution(e);
+    const t = r3(q.SPIt);
+    assert.equal(sol.decTime, t >= 1 ? 'keepPlan' : t >= 0.9 ? 'recover' : 'replan', `${level} ${s}`);
+    const T = r3(q.TCPI); const gap = Math.round((T - r3(q.CPI)) * 1000);
+    assert.equal(sol.decCost, T <= 1 ? 'keepBudget' : gap <= 100 ? 'improve' : 'rebaseline', `${level} ${s}`);
+  }
+});
+
+test('previsiones: cada casilla de EAC, IEAC(t) y EDAC(t) dice el supuesto', () => {
+  const { TEXT } = require('../js/modules/practice-text.js');
+  for (const L of Object.values(TEXT)) {
+    assert.match(L.as_EAC, /PF = CPI/); assert.match(L.as_IEAC, /PF = SPI\(t\)/); assert.match(L.as_EDAC, /PF = DPI/);
+  }
+});

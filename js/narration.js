@@ -8,10 +8,10 @@
   const TEXT = {
     es: {
       tabs: { evm: 'Valor ganado', es: 'Programación ganada', edm: 'Duración ganada', fc: 'Previsiones' },
-      pv: 'El valor planificado (PV) es lo que el plan preveía gastar hasta la fecha de control. Cada actividad reparte su presupuesto por igual entre sus semanas.',
+      pv: 'El valor planificado (PV) es el presupuesto del trabajo que, según el plan, debía estar hecho en la fecha de control. Cada actividad reparte su presupuesto por igual entre sus semanas.',
       ev: 'El valor ganado (EV) es el presupuesto del trabajo hecho: el presupuesto de cada actividad por su % completado.',
       ac: 'El coste real (AC) es lo que se ha gastado de verdad hasta la fecha de control.',
-      variances: 'Las variaciones comparan el EV con el plan (SV) y con el coste real (CV). Negativo es malo.',
+      variances: 'Las variaciones comparan el EV con el plan (SV) y con el coste real (CV). Una CV negativa indica sobrecoste. Una SV negativa indica que se ha hecho menos trabajo del previsto.',
       indices: 'Los índices son cocientes: 1 es lo previsto, por debajo de 1 va peor.',
       eac: 'Si el rendimiento de coste se mantiene, el coste final previsto (EAC) es:',
       lateWhy: 'La fecha de control ya ha pasado la duración planificada: el PV vale el presupuesto total y el SPI solo mide el % completado. Por eso el SPI sube hacia 1 aunque el retraso siga.',
@@ -30,6 +30,7 @@
       edmWhy: 'Ninguna fórmula de esta pestaña usa costes: una actividad barata y larga pesa tanto como su duración.',
       fcIntro: 'Cuatro métodos para prever la duración final con los datos de la semana {at}. Todos parten de AT y estiman el trabajo pendiente.',
       fcPV: 'Valor planificado (Anbari): convierte SV a semanas dividiendo entre el ritmo medio del plan, BAC/PD.',
+      fcPVpast: 'La fecha que sale ya ha pasado y todavía queda trabajo: es inviable.',
       fcED: 'Duración ganada de Jacob: ED = AT · SPI.',
       fcES: 'Programación ganada (Lipke):',
       fcEDM: 'Duración ganada (EDM):',
@@ -39,10 +40,10 @@
     },
     en: {
       tabs: { evm: 'Earned value', es: 'Earned schedule', edm: 'Earned duration', fc: 'Forecasts' },
-      pv: 'Planned value (PV) is what the plan expected to spend up to the status date. Each activity spreads its budget evenly over its weeks.',
+      pv: 'Planned value (PV) is the budget of the work that, according to the plan, should be done by the status date. Each activity spreads its budget evenly over its weeks.',
       ev: 'Earned value (EV) is the budget of the work done: each activity’s budget times its % complete.',
       ac: 'Actual cost (AC) is what has really been spent up to the status date.',
-      variances: 'The variances compare EV with the plan (SV) and with the actual cost (CV). Negative is bad.',
+      variances: 'The variances compare EV with the plan (SV) and with the actual cost (CV). A negative CV means a cost overrun. A negative SV means less work done than planned.',
       indices: 'The indices are ratios: 1 is on plan, below 1 is worse.',
       eac: 'If cost performance holds, the forecast final cost (EAC) is:',
       lateWhy: 'The status date is past the planned duration: PV equals the total budget and SPI only measures % complete. That is why SPI rises towards 1 while the delay remains.',
@@ -61,6 +62,7 @@
       edmWhy: 'No formula on this tab uses costs: a cheap, long activity weighs as much as its duration.',
       fcIntro: 'Four methods to forecast the final duration with the data of week {at}. All start from AT and estimate the remaining work.',
       fcPV: 'Planned value (Anbari): turns SV into weeks by dividing by the plan’s average rate, BAC/PD.',
+      fcPVpast: 'The resulting date has already passed and work remains: it is not feasible.',
       fcED: 'Jacob’s earned duration: ED = AT · SPI.',
       fcES: 'Earned schedule (Lipke):',
       fcEDM: 'Earned duration (EDM):',
@@ -141,11 +143,12 @@
     const d = m.durationEAC;
     const useIdx = pfMode !== 'pf1';
     const H = Math.max(m.PD, AT);
+    const pvText = E.forecastExpired(project, AT, useIdx ? d.pv.spi : d.pv.pf1) ? `${L.fcPV} ${L.fcPVpast}` : L.fcPV;
     const fc = [
       { text: fill(L.fcIntro, { at: AT }), formula: `AT = ${AT}   ·   PD = ${m.PD}` },
       useIdx
-        ? { text: L.fcPV, formula: `EAC(t) = PD/SPI = ${m.PD}/${idx(m.SPI)} = ${n2(d.pv.spi)}` }
-        : { text: L.fcPV, formula: `TV = SV/(BAC/PD) = ${money(m.SV)}/${money(m.PVrate)} = ${n2(m.TV)}  →  EAC(t) = PD − TV = ${n2(d.pv.pf1)}` },
+        ? { text: pvText, formula: `EAC(t) = PD/SPI = ${m.PD}/${idx(m.SPI)} = ${n2(d.pv.spi)}` }
+        : { text: pvText, formula: `TV = SV/(BAC/PD) = ${money(m.SV)}/${money(m.PVrate)} = ${n2(m.TV)}  →  EAC(t) = PD − TV = ${n2(d.pv.pf1)}` },
       useIdx
         ? { text: L.fcED, formula: `ED = ${AT}·${idx(m.SPI)} = ${n2(m.EDj)}  →  EAC(t) = AT + (${MAX}(PD, AT) − ED)/SPI = ${AT} + (${H} − ${n2(m.EDj)})/${idx(m.SPI)} = ${n2(d.ed.spi)}` }
         : { text: L.fcED, formula: `ED = ${AT}·${idx(m.SPI)} = ${n2(m.EDj)}  →  EAC(t) = AT + (${MAX}(PD, AT) − ED) = ${n2(d.ed.pf1)}` },

@@ -23,6 +23,8 @@
     const PD = m.PD;
     container.textContent = '';
     const charts = [];
+    const done = E.outcome(project, AT);
+    if (done) container.append(K.outcome(done, { AT, lang, t, unit: project.unit }));
 
     // 1. El problema
     const k = m.SPIt;
@@ -33,7 +35,7 @@
     const end = k ? Math.min(PD / k, 3 * PD) : PD;
     container.append(K.step(1, L.s1, [
       K.p(L.s1a),
-      K.p(onPlan ? L.s1c : fill(L.s1b, { k: n2(k), unit: unitOne, end: n2(PD / k) })),
+      K.p(onPlan ? L.s1c : fill(k > 1 ? L.s1early : L.s1b, { k: n2(k), units, end: n2(PD / k), pd: PD })),
       K.formulas(`${A('SV')} = EV − PV = ${money(m.SV)}   ·   ${A('SPI')} = EV/PV = ${n3(m.SPI)}`),
       c1,
       s1Legend,
@@ -115,7 +117,7 @@
     const s3 = tr.complete
       ? [K.p(L.s3done), K.formulas(`EV = ${money(m.EV)} = BAC  →  ES = PD = ${PD}`)]
       : [
-        K.p(fill(L.s3a, { unit: unitOne })),
+        K.p(fill(L.s3a, { unit: unitOne, ev: money(m.EV), low: money(tr.low), high: money(tr.high), c: tr.C, c1: tr.C + 1 })),
         K.formulas(
           `PV(${tr.C}) = ${money(tr.low)} ≤ EV = ${money(m.EV)} < PV(${tr.C + 1}) = ${money(tr.high)}  →  C = ${tr.C}`,
           `ES = C + (EV − PV(C))/(PV(C+1) − PV(C)) = ${tr.C} + (${money(m.EV)} − ${money(tr.low)})/(${money(tr.high)} − ${money(tr.low)}) = ${n2(m.ES)}`,
@@ -153,7 +155,8 @@
         { label: L.pfSpi, value: `${n2(d.spi)}`, note: `PD/SPI(t) = ${PD}/${n3(m.SPIt)}`, color: COL.es },
         { label: L.pfSci, value: `${n2(d.sci)}`, note: `SPI(t)·CPI = ${n3(m.SCIt)}`, color: COL.es },
       ]),
-      K.p(fill(L.s5b, { v: n2(m.durationEAC.pv.spi), units })),
+      done ? K.p(t('noDateLeft')) : K.p(fill(L.s5b, { v: n2(m.durationEAC.pv.spi), units })),
+      E.forecastExpired(project, AT, m.durationEAC.pv.spi) ? K.aside(null, [K.p(t('fcExpired', { v: n2(m.durationEAC.pv.spi), units, at: AT }))]) : null,
     ]));
 
     // 6. Límites

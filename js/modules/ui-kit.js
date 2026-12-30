@@ -73,10 +73,32 @@
     return d;
   }
 
+  /** Frases con el resultado de un proyecto terminado (E.outcome). t: (clave, parámetros) → texto. */
+  function outcomeText(o, { AT, lang, t, unit }) {
+    const F = root.PCFormat;
+    const u = (n) => t(`${n === 1 ? 'unitOne' : 'unit'}_${unit}`);
+    const out = [];
+    if (o.finish === null) out.push(t('doneUnknown', { at: AT }));
+    else {
+      const d = Math.abs(o.late);
+      out.push(t(o.late > 0 ? 'doneLate' : o.late < 0 ? 'doneEarly' : 'doneOnTime', { ad: o.finish, unitsAd: u(o.finish), pd: o.PD, d, unitsD: u(d) }));
+    }
+    const money = (v) => F.money(lang, v);
+    out.push(t(Math.abs(o.over) < 0.5 ? 'doneEven' : o.over > 0 ? 'doneOver' : 'doneUnder', { ac: money(o.cost), bac: money(o.BAC), d: money(Math.abs(o.over)) }));
+    return out;
+  }
+
+  /** Cabecera de un proyecto terminado: primero el resultado real y después los indicadores. */
+  function outcome(o, opts) {
+    const d = aside(null, [el('h2', null, opts.t('doneTitle')), ...outcomeText(o, opts).map((s) => p(s))]);
+    d.classList.add('outcome');
+    return d;
+  }
+
   function chartBox(cls) {
     const d = el('div', `chart ${cls || ''}`);
     return d;
   }
 
-  root.PCKit = { el, step, p, formula, formulas, figures, list, aside, trafficLight, chartBox };
+  root.PCKit = { el, step, p, formula, formulas, figures, list, aside, trafficLight, outcome, outcomeText, chartBox };
 })(this);

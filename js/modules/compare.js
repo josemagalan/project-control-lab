@@ -65,7 +65,9 @@
 
   // ---- Indicadores ----------------------------------------------------------------
 
-  function stateOf(v) {
+  function stateOf(v, ended) {
+    // Con el plan vencido y el trabajo terminado, EV = PV y TED = TPD: el 1 no dice nada del plazo.
+    if (ended) return { cls: 'even', icon: '–', text: t('endsAtOne') };
     const st = C.statusOf(v);
     if (st === null) return { cls: 'even', icon: '–', text: t('undefinedValue') };
     if (st === 'good') return { cls: 'good', icon: '✓', text: Math.abs(v - 1) < 0.005 ? t('onTrack') : t('better') };
@@ -91,10 +93,11 @@
     const box = $('tiles');
     box.textContent = '';
     const n3 = (v) => F.num(state.lang, v, 2);
+    const ended = E.outcome(state.project, state.AT) !== null && state.AT >= m.PD;
     const groups = [
       { title: `${t('evm')} (${t('evmShort')})`, color: COLORS.evm, tiles: [
         tile(t('tileCPI'), 'CPI = EV/AC', n3(m.CPI), stateOf(m.CPI)),
-        tile(t('tileSPI'), 'SPI = EV/PV', n3(m.SPI), stateOf(m.SPI)),
+        tile(t('tileSPI'), 'SPI = EV/PV', n3(m.SPI), stateOf(m.SPI, ended)),
       ] },
       { title: `${t('es')} (${t('esShort')})`, color: COLORS.es, tiles: [
         tile(t('tileSPIt'), 'SPI(t) = ES/AT', n3(m.SPIt), stateOf(m.SPIt)),
@@ -102,7 +105,7 @@
       ] },
       { title: `${t('edm')} (${t('edmShort')})`, color: COLORS.edm, tiles: [
         tile(t('tileDPI'), 'DPI = ED(t)/AT', n3(m.DPI), stateOf(m.DPI)),
-        tile(t('tileEDI'), 'EDI = TED/TPD', n3(m.EDI), stateOf(m.EDI)),
+        tile(t('tileEDI'), 'EDI = TED/TPD', n3(m.EDI), stateOf(m.EDI, ended)),
       ] },
     ];
     for (const gdef of groups) {
@@ -343,6 +346,10 @@
     const c = document.createElement('span');
     c.textContent = p.description[state.lang];
     sum.append(a, b, c);
+    const o = E.outcome(p, state.AT);
+    const oBox = $('compareOutcome');
+    oBox.textContent = '';
+    if (o) oBox.append(window.PCKit.outcome(o, { AT: state.AT, lang: state.lang, t, unit: p.unit || 'week' }));
     $('lessonText').textContent = p.lesson[state.lang];
 
     renderTiles(m);

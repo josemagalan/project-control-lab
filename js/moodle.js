@@ -126,7 +126,7 @@
       decCostGivenEasy: (bac, cpi, tcpi) => `<p>Un proyecto tiene un presupuesto <strong>BAC = ${bac}</strong>. En la fecha de control, <strong>CPI = ${cpi}</strong> y <strong>TCPI = ${tcpi}</strong>.</p>`,
       decCostGivenMedium: (bac, ev, ac) => `<p>Un proyecto tiene un presupuesto <strong>BAC = ${bac}</strong>. En la fecha de control, <strong>EV = ${ev}</strong> y <strong>AC = ${ac}</strong>. Calcula el CPI y el TCPI = (BAC − EV)/(BAC − AC).</p>`,
       decCostCompute: '<p>Calcula el CPI y el TCPI = (BAC − EV)/(BAC − AC).</p>',
-      decCostRule: '<p>Regla de esta pregunta: con TCPI ≤ 1 basta el ritmo actual; si el TCPI supera al CPI en más de 0,10, la mejora necesaria se considera poco realista. Es una convención, no una norma. Según esa regla, ¿qué harías?</p>',
+      decCostRule: '<p>Regla de esta pregunta: con TCPI ≤ 1 basta el ritmo actual; si el TCPI supera al CPI en más de 0,10, la mejora necesaria se considera poco realista. Es una convención, no una norma. Según esa regla, ¿qué opción corresponde?</p>',
       decCostOpt: {
         keepBudget: 'Seguir con el plan: el presupuesto restante basta al ritmo actual.',
         improve: 'Mantener el presupuesto, pero exigir más eficiencia en el trabajo pendiente.',
@@ -139,7 +139,7 @@
       decTimeGivenEasy: (pd, at, units, spit) => `<p>Un proyecto con <strong>PD = ${pd} ${units}</strong> está en <strong>AT = ${at}</strong>. Su <strong>SPI(t) = ${spit}</strong>.</p>`,
       decTimeGivenMedium: (pd, at, units, es) => `<p>Un proyecto con <strong>PD = ${pd} ${units}</strong> está en <strong>AT = ${at}</strong> y su programación ganada es <strong>ES = ${es}</strong>. Calcula el SPI(t).</p>`,
       decTimeCompute: '<p>Calcula la programación ganada ES y el SPI(t).</p>',
-      decTimeRule: '<p>Regla de esta pregunta: con SPI(t) ≥ 1 se sigue el plan; de 0,90 a 1, el retraso se considera recuperable; por debajo de 0,90 hay que replanificar. Es una convención, no una norma. Según esa regla, ¿qué harías?</p>',
+      decTimeRule: '<p>Regla de esta pregunta: con SPI(t) ≥ 1 se sigue el plan; de 0,90 a 1, el retraso se considera recuperable; por debajo de 0,90 hay que replanificar. Es una convención, no una norma. Según esa regla, ¿qué opción corresponde?</p>',
       decTimeOpt: {
         keepPlan: 'Seguir con el plan: el proyecto va al día o adelantado.',
         recover: 'Recuperar plazo en las actividades que quedan (acelerar o solapar).',
@@ -229,7 +229,7 @@
       decCostGivenEasy: (bac, cpi, tcpi) => `<p>A project has a budget <strong>BAC = ${bac}</strong>. At the status date, <strong>CPI = ${cpi}</strong> and <strong>TCPI = ${tcpi}</strong>.</p>`,
       decCostGivenMedium: (bac, ev, ac) => `<p>A project has a budget <strong>BAC = ${bac}</strong>. At the status date, <strong>EV = ${ev}</strong> and <strong>AC = ${ac}</strong>. Compute CPI and TCPI = (BAC − EV)/(BAC − AC).</p>`,
       decCostCompute: '<p>Compute CPI and TCPI = (BAC − EV)/(BAC − AC).</p>',
-      decCostRule: '<p>Rule for this question: with TCPI ≤ 1 the current rate is enough; if TCPI exceeds CPI by more than 0.10, the improvement needed is considered unrealistic. It is a convention, not a standard. Under this rule, what would you do?</p>',
+      decCostRule: '<p>Rule for this question: with TCPI ≤ 1 the current rate is enough; if TCPI exceeds CPI by more than 0.10, the improvement needed is considered unrealistic. It is a convention, not a standard. Under this rule, which option applies?</p>',
       decCostOpt: {
         keepBudget: 'Stay with the plan: the remaining budget is enough at the current rate.',
         improve: 'Keep the budget, but require better efficiency on the remaining work.',
@@ -242,7 +242,7 @@
       decTimeGivenEasy: (pd, at, units, spit) => `<p>A project with <strong>PD = ${pd} ${units}</strong> is at <strong>AT = ${at}</strong>. Its <strong>SPI(t) = ${spit}</strong>.</p>`,
       decTimeGivenMedium: (pd, at, units, es) => `<p>A project with <strong>PD = ${pd} ${units}</strong> is at <strong>AT = ${at}</strong> and its earned schedule is <strong>ES = ${es}</strong>. Compute SPI(t).</p>`,
       decTimeCompute: '<p>Compute the earned schedule ES and SPI(t).</p>',
-      decTimeRule: '<p>Rule for this question: with SPI(t) ≥ 1, stay with the plan; from 0.90 to 1, the delay is considered recoverable; below 0.90, replan. It is a convention, not a standard. Under this rule, what would you do?</p>',
+      decTimeRule: '<p>Rule for this question: with SPI(t) ≥ 1, stay with the plan; from 0.90 to 1, the delay is considered recoverable; below 0.90, replan. It is a convention, not a standard. Under this rule, which option applies?</p>',
       decTimeOpt: {
         keepPlan: 'Stay with the plan: the project is on time or ahead.',
         recover: 'Recover time on the remaining activities (crash or overlap).',

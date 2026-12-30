@@ -122,6 +122,24 @@
     return null;
   }
 
+  /**
+   * Resultado de un proyecto terminado en AT, o null si queda trabajo. Con historial se sabe en qué
+   * periodo acabó (finish); en un proyecto propio solo hay un corte, así que finish es null.
+   */
+  function outcome(project, AT) {
+    if (!project.activities.every((a) => pcAt(a, AT) >= 1 - EPS)) return null;
+    const BAC = bac(project);
+    const PD = plannedDuration(project);
+    const finish = project.historyKnown === false ? null : actualDuration(project);
+    const cost = ac(project, finish === null ? AT : finish);
+    return { finish, PD, late: finish === null ? null : finish - PD, cost, BAC, over: cost - BAC };
+  }
+
+  /** Una previsión de plazo ya no puede cumplirse si queda trabajo y su fecha no es posterior a AT. */
+  function forecastExpired(project, AT, value) {
+    return value !== null && value <= AT + EPS && !project.activities.every((a) => pcAt(a, AT) >= 1 - EPS);
+  }
+
   // ---- Proyección en el tiempo (ES y ED(t)) ----------------------------------
 
   /**
@@ -252,7 +270,7 @@
 
   const api = {
     EPS, validateProject, plannedDuration, bac, plannedPeriodsElapsed, pvActivity, pv, pvAtTime, tpd, tpdTotal,
-    reportedPeriods, pcAt, ev, ac, ted, actualDuration, timeProjection, metricsAt, series,
+    reportedPeriods, pcAt, ev, ac, ted, actualDuration, outcome, forecastExpired, timeProjection, metricsAt, series,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PCEngine = api;

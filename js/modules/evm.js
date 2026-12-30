@@ -27,6 +27,8 @@
 
     container.textContent = '';
     const charts = [];
+    const done = E.outcome(project, AT);
+    if (done) container.append(K.outcome(done, { AT, lang, t, unit: project.unit }));
 
     // 1. Tres cantidades
     const diff = m.AC - m.PV;
@@ -37,7 +39,7 @@
         { label: A('PV'), value: money(m.PV), note: L.qPV, color: COL.plan },
         { label: A('EV'), value: money(m.EV), note: L.qEV, color: COL.ev },
         { label: A('AC'), value: money(m.AC), note: L.qAC, color: COL.ac },
-        { label: L.pctDone, value: pct(m.percentComplete), note: `${A('BAC')} = ${money(m.BAC)}` },
+        { label: L.pctDone, value: pct(m.percentComplete), note: `EV/BAC, ${A('BAC')} = ${money(m.BAC)}` },
       ]),
       K.aside(L.trap, [K.p(trap)]),
     ]));
@@ -114,7 +116,7 @@
         `${A('SV')} = EV − PV = ${money(m.EV)} − ${money(m.PV)} = ${money(m.SV)}   ·   %SV = SV/PV = ${m.PV > 0 ? pct(m.SV / m.PV) : '—'}`,
         `${A('CV')} = EV − AC = ${money(m.EV)} − ${money(m.AC)} = ${money(m.CV)}   ·   %CV = CV/EV = ${m.EV > 0 ? pct(m.CV / m.EV) : '—'}`,
       ),
-      K.list([sgn(m.SV, L.svPos, L.svNeg, L.svZero), sgn(m.CV, L.cvPos, L.cvNeg, L.cvZero)]),
+      K.list([done && AT >= PD ? fill(L.svDone, { bac: money(m.BAC) }) : sgn(m.SV, L.svPos, L.svNeg, L.svZero), sgn(m.CV, L.cvPos, L.cvNeg, L.cvZero)]),
     ]));
 
     // 5. Índices
@@ -135,6 +137,7 @@
         { key: 'check', label: L.check, rule: L.csiCheck },
         { key: 'alert', label: L.alert, rule: L.csiAlert },
       ], level),
+      level === 'ok' && Math.min(m.CPI, m.SPI) < 0.9 ? K.aside(null, [K.p(fill(L.csiMask, { cpi: n2(m.CPI), spi: n2(m.SPI) }))]) : null,
       K.el('h3', 'step-sub', L.quadTitle),
       c5,
       quadLegend,
@@ -145,6 +148,7 @@
     const d = m.costEAC;
     const ETC = d.cpi === null ? null : d.cpi - m.AC;
     const EACt = m.durationEAC.pv.spi;
+    const expired = E.forecastExpired(project, AT, EACt);
     const c6 = K.chartBox();
     // TCPI: tres casos (terminado, presupuesto agotado, normal); ver el motor.
     const tcpiFormula = m.tcpiCase === 'normal'
@@ -174,7 +178,8 @@
         tcpiFormula,
         `EACt = (BAC/SPI)/(BAC/PD) = PD/SPI = ${PD}/${n3(m.SPI)} = ${n2(EACt)} ${units}`,
       ),
-      K.list([L.etc, L.vac, `${L.tcpi} ${tcpiNote}`.trim(), L.eact]),
+      K.list([L.etc, L.vac, `${L.tcpi} ${tcpiNote}`.trim(), done ? `EACt: ${t('noDateLeft')}` : L.eact]),
+      expired ? K.aside(null, [K.p(t('fcExpired', { v: n2(EACt), units, at: AT }))]) : null,
       c6,
     ]));
     charts.push(() => {
@@ -190,21 +195,23 @@
         series.push({ key: 'EV', color: COL.ev, points: evH, width: 4 }, { key: 'AC', color: COL.ac, points: acH });
       }
       const yMax = Math.max(m.BAC, d.cpi) * 1.1;
+      const ahead = !done && !expired;
       root.PCLines.render(c6, {
         height: 320, xMax, yMax, yFormat: (v) => F.num(lang, v, 0), ariaLabel: L.fcAria, xAxisTitle: units,
         series,
-        extra: [
+        // Sin fecha posterior a AT (terminado o previsión ya vencida) no hay nada que proyectar.
+        extra: ahead ? [
           { points: [{ x: AT, y: m.AC }, { x: tEnd, y: d.cpi }], color: COL.ac, dash: '5 4' },
           { points: [{ x: AT, y: m.EV }, { x: tEnd, y: m.BAC }], color: COL.ev, dash: '5 4' },
-        ],
+        ] : [],
         refY: [{ y: m.BAC, label: 'BAC' }, ...(Math.abs(d.cpi - m.BAC) > yMax * 0.04 ? [{ y: d.cpi, label: 'EAC' }] : [])],
-        refX: [{ x: PD, label: 'PD' }, ...(Math.abs(EACt - PD) > 0.3 ? [{ x: tEnd, label: EACt > tEnd ? `EACt > ${n2(tEnd)}` : 'EACt' }] : [])],
+        refX: [{ x: PD, label: 'PD' }, ...(!done && Math.abs(EACt - PD) > 0.3 ? [{ x: Math.min(EACt, tEnd), label: EACt > tEnd ? `EACt > ${n2(tEnd)}` : 'EACt' }] : [])],
         at: { x: AT, label: `AT = ${AT}` },
-        brackets: [{ x: tEnd, y0: m.BAC, y1: d.cpi, label: `VAC = ${money(m.VAC)}`, dx: -110 }],
+        brackets: ahead ? [{ x: tEnd, y0: m.BAC, y1: d.cpi, label: `VAC = ${money(m.VAC)}`, dx: -110 }] : [],
         points: [
           { x: AT, y: m.EV, color: COL.ev, label: 'EV' },
           { x: AT, y: m.AC, color: COL.ac, label: 'AC' },
-          { x: tEnd, y: d.cpi, color: COL.ac, label: 'EAC', anchor: 'start', dx: 8, dy: Math.abs(d.cpi - m.BAC) > yMax * 0.04 ? 4 : -10 },
+          ...(ahead ? [{ x: tEnd, y: d.cpi, color: COL.ac, label: 'EAC', anchor: 'start', dx: 8, dy: Math.abs(d.cpi - m.BAC) > yMax * 0.04 ? 4 : -10 }] : []),
         ],
       });
     });

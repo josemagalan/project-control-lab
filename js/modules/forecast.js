@@ -56,11 +56,16 @@
 
       // 2. Plazo
       const d = m.durationEAC;
+      const past = (v) => E.forecastExpired(project, S.at, v);
+      const cellT = (v) => `${n1(v)}${past(v) ? ' *' : ''}`;
+      const anyPast = ['pv', 'es', 'edm'].some((k) => { const x = A.METHODS.find((q) => q.key === k); return past(x.plan(d)) || past(x.pick(d)); });
       const pick = Object.fromEntries(A.METHODS.map((x) => [x.key, x]));
       container.append(K.step(2, L.s2, [
         K.p(L.s2a),
         Q.table(Q.fill(L.cap2, { pd: m.PD, units, spit: n2(m.SPIt), dpi: n2(m.DPI) }), [L.method, L.fPlan, L.fIndex],
-          ['pv', 'es', 'edm'].map((k) => [L.methods[k], n1(pick[k].plan(d)), n1(pick[k].pick(d))])),
+          ['pv', 'es', 'edm'].map((k) => [L.methods[k], cellT(pick[k].plan(d)), cellT(pick[k].pick(d))])),
+        anyPast ? K.p(t('fcPastMark')) : null,
+        E.outcome(project, S.at) ? K.p(t('noDateLeft')) : null,
         reveal(L, Q.fill(L.realTime, { v: rd, units })),
       ]));
 

@@ -135,17 +135,20 @@
    * Decisiones. Coste: el TCPI dice qué eficiencia hace falta en el trabajo pendiente para
    * terminar en el BAC; si supera al CPI en más de DECISION_GAP, se considera poco realista.
    * Plazo: las mismas zonas que el semáforo del SPI(t) (≥ 1, 0,90–1, < 0,90).
+   * Los índices se comparan con tres decimales, que es como se muestran: lo que lee el alumno,
+   * la regla del enunciado y el corrector usan así los mismos números.
    */
   const DECISION_GAP = 0.1;
+  const r3 = (x) => Math.round(x * 1000) / 1000;
   function costDecision(m) {
     if (m.TCPI === null) return null;
-    if (m.TCPI <= 1 + 1e-9) return 'keepBudget';
-    return m.TCPI - m.CPI <= DECISION_GAP + 1e-9 ? 'improve' : 'rebaseline';
+    if (r3(m.TCPI) <= 1) return 'keepBudget';
+    return r3(m.TCPI) - r3(m.CPI) <= DECISION_GAP + 1e-9 ? 'improve' : 'rebaseline';
   }
   function scheduleDecision(m) {
     if (m.SPIt === null) return null;
-    if (m.SPIt >= 1 - 0.005) return 'keepPlan';
-    return m.SPIt >= 0.9 ? 'recover' : 'replan';
+    if (r3(m.SPIt) >= 1) return 'keepPlan';
+    return r3(m.SPIt) >= 0.9 ? 'recover' : 'replan';
   }
 
   /** Preguntas de interpretación y de decisión. */
@@ -168,7 +171,7 @@
     EAC: [['times', (m) => m.BAC * m.CPI], ['eacPf1', (m) => m.costEAC.pf1]],
     ETC: [['etcBac', (m) => m.BAC - m.AC]],
     VAC: [['sign', (m) => m.costEAC.cpi - m.BAC]],
-    TCPI: [['inverted', (m) => (m.BAC - m.AC) / (m.BAC - m.EV)]],
+    TCPI: [['invertedTcpi', (m) => (m.BAC - m.AC) / (m.BAC - m.EV)]],
     C: [['cNext', (m) => m.esTrace.C + 1]],
     ES: [['noInterp', (m) => m.esTrace.C]],
     SVt: [['sign', (m) => m.AT - m.ES]],

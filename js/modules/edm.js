@@ -22,6 +22,8 @@
     const PD = m.PD;
     container.textContent = '';
     const charts = [];
+    const done = E.outcome(project, AT);
+    if (done) container.append(K.outcome(done, { AT, lang, t, unit: project.unit }));
 
     // 1. Por qué
     const c1 = K.chartBox();
@@ -115,6 +117,8 @@
         { label: t('es'), value: n2(d.es.spi), note: 'PD/SPI(t)', color: COL.es },
         { label: t('edm'), value: n2(d.edm.dpi), note: 'PD/DPI', color: COL.edm },
       ]),
+      done ? K.p(t('noDateLeft')) : null,
+      E.forecastExpired(project, AT, d.pv.spi) ? K.aside(null, [K.p(t('fcExpired', { v: n2(d.pv.spi), units, at: AT }))]) : null,
       K.aside(null, [K.p(L.jacobNote)]),
     ]));
 
