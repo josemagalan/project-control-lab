@@ -42,6 +42,7 @@
       ],
       errT: 'Errores frecuentes', errL: 'Los que reconoce la corrección o trata algún módulo, y dónde se ven.',
       errors: [
+        ['Controlar el tiempo y el coste por separado', 'Es lo más habitual antes de dar el tema. Tres obras con el mismo gasto y el mismo plan van de forma muy distinta: hace falta saber también el trabajo hecho.', 'v=start'],
         ['Restar PV − AC y llamarlo sobrecoste', 'El coste se compara con el trabajo hecho: CV = EV − AC. Es el punto de partida del primer módulo.', 'v=start'],
         ['Invertir la división', 'CPI = EV/AC y SPI = EV/PV: el valor ganado va arriba. La práctica avisa si sale el inverso.', 'v=practice'],
         ['Sumar pagos en vez de costes', 'Un anticipo no es coste del trabajo hecho, y un trabajo sin factura sí lo es.', 'v=data&ex=expo'],
@@ -84,6 +85,7 @@
       ],
       errT: 'Common mistakes', errL: 'Those the marking recognises or a module deals with, and where to see them.',
       errors: [
+        ['Controlling time and cost separately', 'It is the most usual mistake before studying the topic. Three sites with the same spending and the same plan are doing very differently: you also need to know the work done.', 'v=start'],
         ['Subtracting PV − AC and calling it an overrun', 'Cost is compared with the work done: CV = EV − AC. It is where the first module starts.', 'v=start'],
         ['Turning the division upside down', 'CPI = EV/AC and SPI = EV/PV: earned value goes on top. The practice warns if the inverse comes out.', 'v=practice'],
         ['Adding payments instead of costs', 'An advance is not a cost of the work done, and work without an invoice is.', 'v=data&ex=expo'],

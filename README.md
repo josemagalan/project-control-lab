@@ -108,7 +108,7 @@ If you would like to cite this tool, please contact the authors.
 
 ## Acknowledgements
 
-We thank Anthropic’s Claude for Science programme for supporting the development of this tool, which was built with the help of Claude.
+This work was partially supported by access to OpenAI and Claude models, granted through the ChatGPT for Academic Researchers programme and Anthropic’s Claude Team plan for scientists, respectively.
 
 <p>
   <img src="img/logos/ubu.png" alt="Universidad de Burgos" height="56">&nbsp;&nbsp;
