@@ -122,6 +122,7 @@
         ),
       ];
     const tableBox = K.el('div', 'mini-wrap');
+    tableBox.tabIndex = 0; tableBox.setAttribute('role', 'region'); tableBox.setAttribute('aria-label', L.s3table);   // se desplaza con el teclado
     tableBox.append(K.el('p', 'f-note', L.s3table), table);
     s3.push(tableBox);
     container.append(K.step(3, L.s3, s3));

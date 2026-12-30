@@ -35,7 +35,7 @@
     const x = d3.scaleLinear().domain([0, opts.xMax]).range([0, iw]);
 
     const svg = d3.select(container).insert('svg', ':first-child')
-      .attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', opts.ariaLabel);
+      .attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'group').attr('aria-label', opts.ariaLabel);
     const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
     const ih = rowH * acts.length;
 
@@ -75,7 +75,7 @@
         ]),
       ];
       row.append('rect').attr('class', 'hit').attr('x', -m.left).attr('y', 0).attr('width', W).attr('height', rowH)
-        .attr('tabindex', 0)
+        .attr('tabindex', 0).attr('role', 'img')
         .attr('aria-label', `${a.id} ${a.name[lang]}: ${fmt.pct(lang, pc)}`)
         .on('pointermove focus', () => tip.show(Math.min(m.left + x(a.start + a.duration) + 40, W - 170), m.top + y0, `${a.id} · ${a.name[lang]}`, rows()))
         .on('pointerleave blur', () => tip.hide());

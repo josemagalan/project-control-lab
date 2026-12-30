@@ -157,13 +157,15 @@
         }
 
         // Arrastrar la barra: inicio
-        plan.attr('tabindex', 0).attr('aria-label', t('dragStart', { id: a.id }))
+        plan.attr('tabindex', 0).attr('role', 'slider').attr('aria-valuemin', 1).attr('aria-valuemax', 41)
+          .attr('aria-valuenow', a.start + 1).attr('aria-label', t('dragStart', { id: a.id }))
           .call(d3.drag().on('start', (ev) => { plan.node().__x0 = ev.x; })
             .on('drag', (ev) => { s = Math.max(0, a.start + Math.round((ev.x - plan.node().__x0) / unitW)); draw(); })
             .on('end', () => { if (s !== a.start) commit(a.id, { start: s }); }))
           .on('keydown', arrows((k) => commit(a.id, { start: Math.max(0, a.start + k) })));
         // Arrastrar el extremo: duración
-        grip.attr('tabindex', 0).attr('aria-label', t('dragDuration', { id: a.id }))
+        grip.attr('tabindex', 0).attr('role', 'slider').attr('aria-valuemin', 1).attr('aria-valuemax', 30)
+          .attr('aria-valuenow', a.duration).attr('aria-label', t('dragDuration', { id: a.id }))
           .call(d3.drag().on('drag', (ev) => { d = Math.max(1, snapX(ev.x) - s); draw(); })
             .on('end', () => { if (d !== a.duration) commit(a.id, { duration: d }); }))
           .on('keydown', arrows((k) => commit(a.id, { duration: Math.max(1, a.duration + k) })));
@@ -207,7 +209,7 @@
       const table = el('table', { class: 'cut-table' });
       const head = table.createTHead().insertRow();
       const cols = [t('activity'), t('colStart', { unit }), t('colDuration'), `${t('colBudget')}`, I.acr(lang, 'PV'), t('colPct'), I.acr(lang, 'EV'), I.acr(lang, 'AC'), ''];
-      for (const c of cols) head.appendChild(el('th', { scope: 'col', text: c }));
+      for (const c of cols) head.appendChild(c ? el('th', { scope: 'col', text: c }) : el('td'));
       const body = table.createTBody();
       for (const a of project.activities) {
         const tr = body.insertRow();

@@ -108,7 +108,7 @@
     for (const gdef of groups) {
       const g = document.createElement('div');
       g.className = 'tile-group';
-      const h = document.createElement('h3');
+      const h = document.createElement('h2');
       const k = document.createElement('span'); k.className = 'key'; k.style.background = gdef.color;
       h.append(k, document.createTextNode(gdef.title));
       const row = document.createElement('div'); row.className = 'tile-row';
@@ -267,7 +267,6 @@
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(state.tab === key));
-      b.setAttribute('aria-pressed', String(state.tab === key));
       b.textContent = r.tabs[key];
       b.addEventListener('click', () => { state.tab = key; writeHash(); renderSteps(); });
       tabs.appendChild(b);

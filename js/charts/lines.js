@@ -32,7 +32,7 @@
     const y = d3.scaleLinear().domain([opts.yMin || 0, opts.yMax]).range([ih, 0]).nice(opts.yTicks || 5);
 
     const svg = d3.select(container).insert('svg', ':first-child')
-      .attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', opts.ariaLabel || '');
+      .attr('viewBox', `0 0 ${W} ${H}`).attr('role', opts.tooltip ? 'group' : 'img').attr('aria-label', opts.ariaLabel || '');
     const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
 
     // Bandas de estado (semáforo) detrás de todo
@@ -145,10 +145,14 @@
       const minX = opts.xHoverMin !== undefined ? opts.xHoverMin : 0;
       const showAt = (xv) => {
         cross.style('display', null).attr('x1', x(xv)).attr('x2', x(xv));
-        tip.show(m.left + x(xv), m.top + 10, opts.tooltip.title(xv), opts.tooltip.rows(xv));
+        const rows = opts.tooltip.rows(xv);
+        tip.show(m.left + x(xv), m.top + 10, opts.tooltip.title(xv), rows);
+        // El lector de pantalla oye los mismos valores que enseña el recuadro.
+        overlay.attr('aria-valuenow', xv).attr('aria-valuetext', [opts.tooltip.title(xv), ...rows.map((r) => `${r.label} ${r.value}`)].join('; '));
       };
       const overlay = g.append('rect').attr('class', 'hit').attr('width', iw).attr('height', ih)
-        .attr('tabindex', 0).attr('aria-label', opts.ariaLabel || '');
+        .attr('tabindex', 0).attr('role', 'slider').attr('aria-label', opts.ariaLabel || '')
+        .attr('aria-valuemin', minX).attr('aria-valuemax', maxX).attr('aria-valuenow', opts.at ? opts.at.x : minX);
       let kx = null;
       overlay.on('pointermove', (ev) => {
         const [px] = d3.pointer(ev);

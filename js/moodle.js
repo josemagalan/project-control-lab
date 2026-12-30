@@ -290,7 +290,7 @@
     const PD = E.plannedDuration(project);
     const H = Math.max(PD, AT);
     const sep = (k) => (k === AT ? 'border-right:3px solid #c00;' : 'border-right:1px solid #ddd;');
-    const head = `<tr><th></th>${Array.from({ length: H }, (_, i) => `<td style="text-align:center;font-size:0.8em;color:#777;padding:0 2px;${sep(i + 1)}">${i + 1}</td>`).join('')}</tr>`;
+    const head = `<tr><td></td>${Array.from({ length: H }, (_, i) => `<td style="text-align:center;font-size:0.8em;color:#666;padding:0 2px;${sep(i + 1)}">${i + 1}</td>`).join('')}</tr>`;
     const rows = project.activities.map((act) => `<tr><th style="padding:2px 8px;text-align:left;">${esc(act.id)}</th>${Array.from({ length: H }, (_, i) => {
       const on = i + 1 > act.start && i + 1 <= act.start + act.duration;
       return `<td style="min-width:20px;height:18px;padding:0;${on ? 'background:#9fb3d1;' : ''}${sep(i + 1)}"></td>`;

@@ -9,6 +9,8 @@
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text !== undefined && text !== null) n.textContent = text;
+    // La esquina vacía de una tabla necesita un nombre para los lectores de pantalla.
+    if (tag === 'th' && text === '') n.append(el('span', 'sr-only', document.documentElement.lang === 'en' ? 'Item' : 'Concepto'));
     return n;
   }
 
