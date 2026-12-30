@@ -19,6 +19,7 @@
         <a href="#v=start" data-v="start" data-i18n="navStart"></a>
         <a href="#v=plan" data-v="plan" data-i18n="navPlan"></a>
         <a href="#v=measure" data-v="measure" data-i18n="navMeasure"></a>
+        <a href="#v=data" data-v="data" data-i18n="navData"></a>
         <a href="#v=evm" data-v="evm" data-i18n="navEvm"></a>
         <a href="#v=es" data-v="es" data-i18n="navEs"></a>
         <a href="#v=edm" data-v="edm" data-i18n="navEdm"></a>
@@ -59,7 +60,8 @@
         <a class="mod-card" data-v="decide" href="#v=decide" style="--k: var(--c-es)"><span class="mod-key"></span><h2 data-i18n="modDecideTitle"></h2><p data-i18n="modDecideSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
       </div>
       <h2 class="home-group" data-i18n="homeG4"></h2>
-      <div class="mod-grid two">
+      <div class="mod-grid">
+        <a class="mod-card" data-v="data" href="#v=data" style="--k: var(--c-ac)"><span class="mod-key"></span><h2 data-i18n="modDataTitle"></h2><p data-i18n="modDataSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
         <a class="mod-card" data-v="compare" href="#v=compare" style="--k: var(--c-plan)"><span class="mod-key"></span><h2 data-i18n="modCompareTitle"></h2><p data-i18n="modCompareSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
         <a class="mod-card" data-v="practice" href="#v=practice" style="--k: var(--ink)"><span class="mod-key"></span><h2 data-i18n="modPracticeTitle"></h2><p data-i18n="modPracticeSub"></p><span class="mod-go" data-i18n="homeOpen"></span></a>
       </div>
@@ -108,6 +110,15 @@
         <p class="lead" data-i18n="modMeasureLead"></p>
       </section>
       <div id="measureBody"></div>
+    </main>
+
+    <main id="dataView" hidden>
+      <section class="hero">
+        <p class="eyebrow" data-i18n="eyebrow">Herramienta docente</p>
+        <h1 data-i18n="modDataTitle"></h1>
+        <p class="lead" data-i18n="modDataLead"></p>
+      </section>
+      <div id="dataBody"></div>
     </main>
 
     <main id="forecastView" hidden>
@@ -299,6 +310,9 @@
   <script src="js/core/practice.js"></script>
   <script src="js/modules/practice-text.js"></script>
   <script src="js/modules/practice.js"></script>
+  <script src="js/core/primary.js"></script>
+  <script src="js/modules/data-text.js"></script>
+  <script src="js/modules/data.js"></script>
   <script src="js/core/advanced.js"></script>
   <script src="js/modules/advanced-text.js"></script>
   <script src="js/modules/advanced.js"></script>

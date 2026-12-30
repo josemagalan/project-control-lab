@@ -535,3 +535,21 @@ label.check { display: inline-flex; align-items: center; gap: 4px; font-size: 14
 .lab-table caption { white-space: normal; }
 @media (max-width: 600px) { .mod-grid.two { grid-template-columns: 1fr; } }
 @media (min-width: 801px) { .lab-table td:first-child { white-space: nowrap; } }
+
+/* De los datos a los índices */
+#dataBody .pr-in { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; text-align: right; width: 104px !important; }
+.mini-table.cmp.da-table { max-width: 860px; }
+.mini-table.da-table th, .mini-table.cmp.da-table td { text-align: left; white-space: normal; vertical-align: top; }
+.da-table td:not(.da-in) { padding-top: 11px; }
+.da-table .pr-status { min-height: 0; max-width: 230px; text-align: left; }
+.da-ms { list-style: none; margin: 0; padding: 0; }
+.da-why { font-size: 13px; margin-top: 4px; max-width: 46ch; color: var(--muted); }
+.da-opt { display: flex; margin: 6px 0; }
+@media (max-width: 640px) {
+  .da-table thead { display: none; }
+  .da-table, .da-table tbody, .da-table tr, .da-table td { display: block; }
+  .da-table tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .da-table td, .mini-table.cmp.da-table td { border: 0; padding: 3px 0 !important; display: flex; gap: 10px; }
+  .da-table td::before { content: attr(data-h); flex: 0 0 96px; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+  .da-table td.da-empty { display: none; }
+}

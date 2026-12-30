@@ -28,6 +28,7 @@ It runs entirely in the browser, with no build step and no server: open `index.h
 | How is the project doing? | Three sites with the same plan and the same spending in three different situations: why spending against plan says nothing without earned value |
 | Baseline | From the activity table (duration, budget, precedences) to the calendar, the early and late S-curves and the reserves |
 | Measuring progress | The same work under five measurement rules, the effect of optimistic reporting and of level of effort |
+| From data to indices | Three projects given as raw data (plan, progress reports, invoices and delivery notes): work out PV, EV, AC and the indices with step-by-step feedback, and choose the diagnosis |
 | Earned value (EVM) | PV, EV and AC; SV and CV; CPI, SPI and CSI; EAC, ETC, VAC, TCPI and EAC(t); why SPI tends to 1 at the end of a late project |
 | Earned schedule (ES) | Lipke’s ES, SV(t), SPI(t) and IEAC(t) |
 | Earned duration (EDM) | Khamooshi and Golafshani’s TPD, TED, ED(t), EDI and DPI, and a comparison of the duration forecasts |

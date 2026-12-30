@@ -9,13 +9,14 @@
   const P = window.PCProject;
   const I = window.PCI18n;
 
-  const VIEWS = ['home', 'start', 'plan', 'measure', 'evm', 'es', 'edm', 'forecast', 'path', 'decide', 'compare', 'practice', 'adv', 'about', 'moodle'];
+  const VIEWS = ['home', 'start', 'plan', 'measure', 'data', 'evm', 'es', 'edm', 'forecast', 'path', 'decide', 'compare', 'practice', 'adv', 'about', 'moodle'];
   // Módulos con estado propio en la URL (no usan el editor del proyecto). «adv» ya no está en el
   // menú: su contenido se reparte entre «forecast», «path» y «decide», pero sus enlaces siguen vivos.
   const OWN = {
     start: { mod: () => window.PCModuleStart, body: 'startBody' },
     plan: { mod: () => window.PCModulePlan, body: 'planBody' },
     measure: { mod: () => window.PCModuleMeasure, body: 'measureBody' },
+    data: { mod: () => window.PCModuleData, body: 'dataBody' },
     forecast: { mod: () => window.PCModuleForecast, body: 'forecastBody' },
     path: { mod: () => window.PCModulePath, body: 'pathBody' },
     decide: { mod: () => window.PCModuleDecide, body: 'decideBody' },
@@ -195,7 +196,7 @@
       own[k] = o.mod().create($(o.body), {
         t, lang: () => state.lang, onChange: () => { writeHash(); updateLinks(); },
         go: (v) => { location.hash = hashFor(v); },
-        openProject: (project) => { location.hash = hashFor('evm', project, 1); },
+        openProject: (project, AT = 1) => { location.hash = hashFor('evm', project, AT); },
       });
     }
     window.PCCompare.init({ onChange: () => { if (state.view === 'compare') { writeHash(); updateLinks(); } } });
