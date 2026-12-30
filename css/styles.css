@@ -561,3 +561,6 @@ label.check { display: inline-flex; align-items: center; gap: 4px; font-size: 14
 .risk-bar { display: inline-flex; align-items: center; gap: 8px; }
 .risk-bar i { display: inline-block; height: 9px; border-radius: 2px; background: var(--c-evm); min-width: 1px; }
 @media (max-width: 760px) { .risk-two { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  #riskView .mini-table.cmp th, #riskView .mini-table.cmp td { white-space: normal; padding-left: 5px; padding-right: 5px; font-size: 12.5px; }
+}
