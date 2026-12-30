@@ -12,7 +12,7 @@
   const COL = { planned: 'var(--c-plan)', done: 'var(--c-evm)', spent: 'var(--c-ac)' };
   const fill = (s, o) => Object.entries(o).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(String(v)), s);
 
-  const st = { o: 1, ev: 15000, ac: 15000, n: 1, first: null, sites: {}, cost: null, time: null };
+  const st = { o: 1, ev: 15000, ac: 15000, n: 1, first: null, second: null, sites: {}, cost: null, time: null };
 
   function setFromHash(h) {
     const o = Number(h.get('o'));
@@ -50,6 +50,8 @@
       return p;
     }
 
+    const formulas = (...lines) => { const f = K.formulas(...lines); f.classList.add('st-formulas'); return f; };
+
     /** Barras horizontales con la misma escala. rows: [{ label, value, color }]. */
     function bars(rows, max) {
       const d = K.el('div', 'st-bars');
@@ -74,7 +76,18 @@
         K.el('p', 'st-question', fill(L.s1q, { d })),
         options('r1', fill(L.s1q, { d }), keys.map((k) => ({ key: k, label: L[`r1${k}`] })), st.first, (k) => { st.first = k; }),
         st.first ? verdict(st.first === 'unknown', L[`r1${st.first}F`], L.cannot) : null,
+        ...(st.first ? calendar() : []),
       ]);
+    }
+
+    /** El otro informe por separado. Aparece al responder al primero: juntos tampoco bastan. */
+    function calendar() {
+      const list = K.el('ul', 'step-list');
+      for (const t of L.calItems) list.append(K.el('li', null, fill(t, { end: S.delivery(3), plan: S.PLANNED_END })));
+      const q = (k) => ({ key: k, label: L[`r3${k}`] });
+      return [K.p(L.calIntro), list, K.el('p', 'st-question', L.calQ),
+        options('r3', L.calQ, ['saving', 'none', 'unknown'].map(q), st.second, (k) => { st.second = k; }),
+        st.second ? verdict(st.second === 'unknown', L[`r3${st.second}F`], L.cannot) : null];
     }
 
     function sites() {
@@ -110,17 +123,20 @@
       }
       const wrap = K.el('div', 'table-wrap');
       wrap.append(t);
+      wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', fill(L.site, { n: st.o })); // se desplaza con el teclado
       const chosen = st.sites[st.o] || null;
       const d = S.decompose(s.planned, s.done, s.spent);
       const q = fill(L.s2q, { n: st.o });
-      const out = [K.p(L.s2a), seg, wrap, K.el('p', 'st-question', q),
+      const end = S.delivery(st.o);
+      const reports = K.p(fill(L.s2r, { d: money(s.planned - s.spent), end, on: end > S.PLANNED_END ? L.s2late : L.s2on }));
+      const out = [K.p(L.s2a), seg, reports, wrap, K.el('p', 'st-question', q),
         options('r2', q, ['saving', 'late', 'lateOver', 'ahead'].map((k) => ({ key: k, label: L[`r2${k}`] })), chosen, (k) => { st.sites[st.o] = k; })];
       if (chosen) {
         const terms = s.rows.filter((r) => r.pc > 0).map((r) => `${money(r.budget)}·${F.pct(lang(), r.pc)}`);
         out.push(
           verdict(chosen === s.answer, fill(L[`s2f${st.o}`], { c: money(Math.abs(d.cost)), w: money(Math.abs(d.work)), d: money(Math.abs(d.diff)) })),
           K.p(L.s2sum),
-          K.formulas(`${terms.join(' + ')} = ${money(s.done)}`),
+          formulas(`${terms.join(' + ')} = ${money(s.done)}`),
           bars([{ label: L.planned, value: s.planned, color: COL.planned }, { label: L.done, value: s.done, color: COL.done }, { label: L.spent, value: s.spent, color: COL.spent }], S.BUDGET),
         );
       }
@@ -153,7 +169,7 @@
       b.setAttribute('aria-label', `${L.s3Aria}: ${money(S.PLANNED)}, ${money(st.ev)}, ${money(st.ac)}`);
       const sums = K.el('ul', 'step-list');
       sums.append(K.el('li', null, fill(L[`cost${g.cost}`], { v: money(Math.abs(d.cost)) })), K.el('li', null, fill(L[`time${g.time}`], { v: money(Math.abs(d.work)) })));
-      splitBox.append(b, K.formulas(L.s3f, `${signed(d.diff)} = (${signed(d.cost)}) + (${signed(d.work)})`), sums);
+      splitBox.append(b, formulas(L.s3f, `${signed(d.diff)} = (${signed(d.cost)}) + (${signed(d.work)})`), sums);
     }
 
     function split() {

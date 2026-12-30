@@ -61,3 +61,10 @@ test('los controles se ajustan al rango y al paso', () => {
   assert.equal(S.clampStep('x', 15000), 15000);
   assert.equal(S.clampStep(null, 15000), 15000);
 });
+
+test('El informe de calendario es el mismo en las obras 2 y 3, aunque el trabajo hecho sea distinto', () => {
+  assert.equal(S.PLANNED_END, 9);
+  assert.deepEqual([1, 2, 3].map((n) => S.delivery(n)), [9, 10, 10]);
+  assert.equal(S.site(2).spent, S.site(3).spent);
+  assert.notEqual(S.site(2).done, S.site(3).done);
+});

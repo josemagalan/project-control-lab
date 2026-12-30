@@ -23,6 +23,8 @@
     2: { pc: [1, 0, 0.8, 0], ac: [3000, 0, 12000, 0], answer: 'late' },
     3: { pc: [1, 0, 0.6, 0], ac: [3600, 0, 11400, 0], answer: 'lateOver' },
   };
+  const PREDECESSORS = { A: [], B: ['A'], C: [], D: ['B', 'C'] };
+  const PLANNED_END = Math.max(...PLAN.map((a) => a.start + a.duration));
   const BUDGET = PLAN.reduce((s, a) => s + a.budget, 0);
   const PLANNED = PLAN.reduce((s, a) => s + E.pvActivity(a, WEEK), 0);
   const STEP = 500;
@@ -36,6 +38,16 @@
     }));
     const sum = (k) => rows.reduce((t, r) => t + r[k], 0);
     return { id: Number(id), rows, planned: sum('planned'), done: sum('done'), spent: sum('spent'), answer: s.answer };
+  }
+
+  /** Semana de entrega si lo que falta dura lo previsto: es lo que dice el informe de calendario. */
+  function delivery(id) {
+    const end = {};
+    PLAN.forEach((a, i) => { // PLAN está en orden de precedencia
+      const left = (1 - SITES[id].pc[i]) * a.duration;
+      end[a.id] = left > 0 ? Math.max(WEEK, ...PREDECESSORS[a.id].map((p) => end[p])) + left : WEEK;
+    });
+    return Math.max(...Object.values(end));
   }
 
   /**
@@ -78,7 +90,7 @@
     return Number.isFinite(n) ? Math.max(0, Math.min(BUDGET, Math.round(n / STEP) * STEP)) : dflt;
   };
 
-  const api = { WEEK, PLAN, SITES, BUDGET, PLANNED, STEP, site, decompose, diagnose, practiceCase, clampStep };
+  const api = { WEEK, PLAN, SITES, BUDGET, PLANNED, PLANNED_END, STEP, site, delivery, decompose, diagnose, practiceCase, clampStep };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PCStart = api;
 })(this);

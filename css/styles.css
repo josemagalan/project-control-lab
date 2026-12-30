@@ -520,6 +520,11 @@ label.check { display: inline-flex; align-items: center; gap: 4px; font-size: 14
   .st-bars .st-track { grid-column: 1 / -1; grid-row: auto; order: 0; margin-bottom: 6px; }
   .st-bars { grid-auto-flow: dense; }
   .st-table .st-track { display: none; }
+  .st-table { font-size: 13px; }
+  .st-formulas code { white-space: normal; }
+  .st-table th, .st-table td { padding-left: 4px; padding-right: 4px; white-space: normal; }
+  .st-table td:nth-child(n+2) { white-space: nowrap; }
+  .st-table .st-pct { width: auto; }
 }
 
 /* Portada por bloques y módulos con estado propio */
