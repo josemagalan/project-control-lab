@@ -79,6 +79,9 @@ test('reglas de medición: el orden es el esperado y el porcentaje deja las mét
   assert.ok(M.metrics(p, 5, 'pct', 0.2).CPI > ref.CPI);
   const l = M.withLOE(ref, 0.3);
   assert.ok(l.SPI > ref.SPI && l.SPI < 1);
+  // Pasado el plazo previsto, el esfuerzo continuo sigue costando y ya no gana valor.
+  const out = { AT: 12, PD: 10, BAC: 1000, PV: 1000, EV: 900, AC: 900 }; const lo = M.withLOE(out, 0.1);
+  assert.equal(lo.EV, 1000); assert.ok(Math.abs(lo.AC - 1020) < 1e-9);
 });
 
 test('cambio de alcance: aprobarlo no toca el pasado; la línea base de goma pone los índices a 1', () => {

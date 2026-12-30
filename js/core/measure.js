@@ -36,7 +36,8 @@
   /** Índices si se añade una partida de esfuerzo continuo (EV = PV siempre) de tamaño share · BAC. */
   function withLOE(m, share) {
     const loe = m.BAC * share * Math.min(1, m.AT / m.PD);
-    return { PV: m.PV + loe, EV: m.EV + loe, AC: m.AC + loe, SPI: (m.EV + loe) / (m.PV + loe), CPI: (m.EV + loe) / (m.AC + loe) };
+    const spent = m.BAC * share * (m.AT / m.PD); // si el proyecto se alarga, sigue costando y ya no gana valor
+    return { PV: m.PV + loe, EV: m.EV + loe, AC: m.AC + spent, SPI: (m.EV + loe) / (m.PV + loe), CPI: (m.EV + loe) / (m.AC + spent) };
   }
 
   // Cambio de alcance de cada proyecto: una actividad nueva entre `after` y `before`.
