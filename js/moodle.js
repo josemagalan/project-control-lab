@@ -322,6 +322,20 @@
 
   // ---------- Constructores ----------
 
+  /** Fórmulas resueltas de un bloque (evm, es o edm). */
+  function blockSteps(project, AT, block, lang) {
+    const m = E.metricsAt(project, AT);
+    const steps = N.build(project, AT, lang, F, 'index').groups[block].map((s) => s.formula).filter(Boolean);
+    if (block === 'evm') {
+      steps.push(
+        `EAC = BAC/CPI = ${F.money(lang, m.BAC)}/${F.num(lang, m.CPI, 3)} = ${F.money(lang, m.costEAC.cpi)}`,
+        `ETC = EAC − AC = ${F.money(lang, m.costEAC.cpi)} − ${F.money(lang, m.AC)} = ${F.money(lang, m.costEAC.cpi - m.AC)}`,
+        `TCPI = (BAC − EV)/(BAC − AC) = ${F.money(lang, m.BAC - m.EV)}/${F.money(lang, m.BAC - m.AC)} = ${F.num(lang, m.TCPI, 3)}`,
+      );
+    }
+    return steps;
+  }
+
   /** «Calcular indicadores»: el ejercicio del modo Práctica con esa semilla y nivel. */
   function calc(seed, level, L, lang, kind) {
     const { project, AT } = PR.generate(seed, level);
@@ -336,15 +350,7 @@
     const unitOf = (k) => (k === 'money' ? '€' : k === 'time' ? units : k === 'int' ? L.unitOne[project.unit] : '');
     const cloze = (it) => `{1:NUMERICAL:=${round(it.value, 6)}:${round(it.tol, 6)}}`;
     const answers = table(null, items.map((it) => [esc(label(lang, it.key)), cloze(it), esc(unitOf(it.kind))]));
-    const nar = N.build(project, AT, lang, F, 'index');
-    const steps = nar.groups[kind.block].map((s) => s.formula).filter(Boolean);
-    if (kind.block === 'evm') {
-      steps.push(
-        `EAC = BAC/CPI = ${F.money(lang, m.BAC)}/${F.num(lang, m.CPI, 3)} = ${F.money(lang, m.costEAC.cpi)}`,
-        `ETC = EAC − AC = ${F.money(lang, m.costEAC.cpi)} − ${F.money(lang, m.AC)} = ${F.money(lang, m.costEAC.cpi - m.AC)}`,
-        `TCPI = (BAC − EV)/(BAC − AC) = ${F.money(lang, m.BAC - m.EV)}/${F.money(lang, m.BAC - m.AC)} = ${F.num(lang, m.TCPI, 3)}`,
-      );
-    }
+    const steps = blockSteps(project, AT, kind.block, lang);
     const links = { module: moduleLink(kind.block, project, AT, lang), practice: practiceLink(seed, level, kind.block, lang) };
     return Object.assign(base(kind, level, seed, L, lang), {
       qtype: 'cloze', items, AT, links,
@@ -604,7 +610,7 @@ ${body}    <tags>${q.tags.map((t) => `<tag><text>${esc(t)}</text></tag>`).join('
     return q.text.replace(/\{1:NUMERICAL:=[^}]*\}/g, '<input size="8" disabled aria-label="…">');
   }
 
-  const api = { generate, toXml, previewHtml, KINDS, LEVELS, texts: T, APP };
+  const api = { generate, toXml, previewHtml, KINDS, LEVELS, texts: T, APP, mulberry32, statement, ganttHtml, dataTable, blockSteps, fmtTruth, label, practiceLink };
   if (isNode) module.exports = api;
   else root.PCMoodle = api;
 })(this);

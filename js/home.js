@@ -27,7 +27,8 @@
       { v: 'risk', nav: 'navRisk', title: 'modRiskTitle', sub: 'modRiskSub', ch: 11, page: '11-incertidumbre.html' }] },
   ];
   const ITEMS = GROUPS.flatMap((g) => g.items.map((m) => ({ ...m, group: g.id, tone: g.tone })));
-  ITEMS.forEach((m, i) => { m.n = String(i + 1).padStart(2, '0'); });
+  // El último queda fuera del recorrido y se numera como contaba Ángel Nieto sus títulos.
+  ITEMS.forEach((m, i) => { m.n = i === 12 ? '12+1' : String(i + 1).padStart(2, '0'); });
 
   const TEXT = {
     es: {
@@ -40,15 +41,15 @@
       note: '¿Empiezas de cero? El primer módulo presenta tres obras que han gastado lo mismo y van de forma muy distinta.',
       figTitle: 'Reforma de una oficina', figWhen: 'semana {n}', figAlt: 'Curvas del plan, el valor ganado y el coste real de la reforma de una oficina en la semana {n}',
       figCap: 'Lleva {t} semanas de retraso y {c} de sobrecoste.', plannedL: 'Plan (PV)', earnedL: 'Ganado (EV)', costL: 'Coste (AC)',
-      modTitle: 'Trece módulos. Del plan a la decisión.', modNote: 'Abiertos · Interactivos · ES / EN', open: 'Abrir',
-      gPlan: 'El plan y el trabajo hecho', gMethods: 'Tres métodos y su comparación', gAct: 'Del índice a la decisión', gTrain: 'Calcula tú', gMore: 'Avanzado · fuera del recorrido básico',
+      modTitle: '12+1 módulos. Del plan a la decisión.', modNote: 'Abiertos · Interactivos · ES / EN', open: 'Abrir',
+      gPlan: 'El plan y el trabajo hecho', gMethods: 'Tres métodos y su comparación', gAct: 'Del índice a la decisión', gTrain: 'Calcula tú', gMore: 'El 12+1 · avanzado, fuera del recorrido básico', nieto: 'Doce módulos forman el recorrido y uno queda fuera. Los contamos como contaba Ángel Nieto sus títulos mundiales: 12+1.',
       q: { start: '¿Qué dato falta?', plan: '¿Con qué se compara?', measure: '¿Cuánto está hecho?', evm: '¿Cuánto nos desviamos?', es: '¿Cuántas semanas son?', edm: '¿Y sin pasar por el dinero?', compare: '¿Cuál avisa antes?', forecast: '¿Cómo acabará?', path: '¿Dónde está el problema?', decide: '¿Qué hacemos?', data: '¿De dónde salen los números?', practice: '¿Sabes hacerlo solo?', risk: '¿Es normal esta desviación?' },
       fitTitle: 'Así encajan', fitNote: 'El ciclo se repite en cada fecha de control', before: 'Antes de empezar · una vez', cycle: 'En cada fecha de control',
       f0: ['Línea base', 'Alcance, plazo y coste'], f: [['Medir', 'Qué está hecho'], ['Calcular', 'PV, EV, AC e índices'], ['Proyectar', 'Coste y fecha finales'], ['Localizar', 'Qué actividad lo causa'], ['Decidir', 'Qué se hace']],
       fitEnd: 'Decidir lleva a la siguiente medición. Si cambia lo acordado, también a rehacer la línea base.',
       doKick: 'En clase o por tu cuenta', doTitle: 'Aprende haciendo.', doLead: 'Los módulos se pueden usar en orden o por separado.',
       does: [['Cambia el proyecto', 'En los tres métodos, edita el plan en el Gantt y fija el avance en la fecha de control.'], ['Predice el resultado', 'Las preguntas «Para pensar» y la práctica te piden responder antes de ver la solución.'], ['Comparte el enlace', 'La dirección de cada página guarda lo que has elegido, para volver a ello o repartirlo.'], ['Llévalo a Moodle', 'Genera bancos de preguntas con solución para tu asignatura.']],
-      moodle: 'Preguntas para Moodle',
+      moodle: 'Para el profesorado', navTeach: 'Profesorado',
       bookKick: 'El libro · borrador en revisión', bookTitle: 'Control a la vista', bookSub: 'Valor ganado, programación ganada y duración ganada en un laboratorio interactivo',
       bookText: 'Explica cada método con ejemplos que abren estos módulos, ejercicios resueltos y situaciones para interpretar. La edición en inglés está en preparación.',
       sisKick: 'Herramientas docentes abiertas', sisTitle: 'La serie.', sisLead: 'Este laboratorio es hermano de otros dos, con su propio libro cada uno.', net: 'Laboratorio de redes de proyectos', ga: 'Laboratorio de algoritmos genéticos',
@@ -63,15 +64,15 @@
       note: 'New to this? The first module shows three sites that have spent the same and are doing very differently.',
       figTitle: 'Office refurbishment', figWhen: 'week {n}', figAlt: 'Curves of the plan, earned value and actual cost of the office refurbishment at week {n}',
       figCap: 'It is {t} weeks late and {c} over cost.', plannedL: 'Plan (PV)', earnedL: 'Earned (EV)', costL: 'Cost (AC)',
-      modTitle: 'Thirteen modules. From the plan to the decision.', modNote: 'Open · Interactive · ES / EN', open: 'Open',
-      gPlan: 'The plan and the work done', gMethods: 'Three methods and their comparison', gAct: 'From the index to the decision', gTrain: 'Work it out yourself', gMore: 'Advanced · outside the basic track',
+      modTitle: '12+1 modules. From the plan to the decision.', modNote: 'Open · Interactive · ES / EN', open: 'Open',
+      gPlan: 'The plan and the work done', gMethods: 'Three methods and their comparison', gAct: 'From the index to the decision', gTrain: 'Work it out yourself', gMore: 'The 12+1 · advanced, outside the basic track', nieto: 'Twelve modules make up the track and one stands outside it. We count them as the Spanish motorcycle racer Ángel Nieto, who would not say “thirteen”, counted his world titles: 12+1.',
       q: { start: 'Which figure is missing?', plan: 'What do we compare with?', measure: 'How much is done?', evm: 'How far off are we?', es: 'How many weeks is that?', edm: 'And without using money?', compare: 'Which one warns first?', forecast: 'How will it end?', path: 'Where is the problem?', decide: 'What do we do?', data: 'Where do the numbers come from?', practice: 'Can you do it alone?', risk: 'Is this deviation normal?' },
       fitTitle: 'How they fit together', fitNote: 'The cycle repeats at every status date', before: 'Before starting · once', cycle: 'At every status date',
       f0: ['Baseline', 'Scope, time and cost'], f: [['Measure', 'What is done'], ['Calculate', 'PV, EV, AC and indices'], ['Forecast', 'Final cost and date'], ['Locate', 'Which activity causes it'], ['Decide', 'What to do']],
       fitEnd: 'Deciding leads to the next measurement. If what was agreed changes, it also leads to a new baseline.',
       doKick: 'In class or on your own', doTitle: 'Learn by doing.', doLead: 'The modules can be used in order or separately.',
       does: [['Change the project', 'In the three methods, edit the plan in the Gantt chart and set progress at the status date.'], ['Predict the result', 'The “Think about it” questions and the practice ask you to answer before seeing the solution.'], ['Share the link', 'The address of each page keeps what you have chosen, so you can return to it or hand it out.'], ['Take it to Moodle', 'Generate question banks with solutions for your course.']],
-      moodle: 'Moodle questions',
+      moodle: 'For teachers', navTeach: 'Teachers',
       bookKick: 'The book · draft under review', bookTitle: 'Control a la vista', bookSub: 'Earned value, earned schedule and earned duration in an interactive lab',
       bookText: 'It explains each method with examples that open these modules, solved exercises and situations to interpret. The book is in Spanish; an English edition is in preparation.',
       sisKick: 'Open teaching tools', sisTitle: 'The series.', sisLead: 'This lab has two siblings, each with its own book.', net: 'Project Network Lab', ga: 'Genetic Algorithms Lab',
@@ -139,12 +140,12 @@
         <div class="hero-links"><button type="button" class="linkish" data-scroll="modules">${esc(T.choose)} <span aria-hidden="true">↓</span></button><a data-v="data" href="#v=data">${esc(T.calc)} <span aria-hidden="true">→</span></a></div>
         <p class="hero-note">${esc(T.note)}</p></div>${heroChart(lang, T)}</section>
       <section id="modules" tabindex="-1"><div class="section-head"><h2>${esc(T.modTitle)}</h2><p>${esc(T.modNote)}</p></div>
-        ${GROUPS.map((g) => `<h3 class="group-title">${esc(heads[g.id])}</h3><div class="card-grid n${g.items.length}">${ITEMS.filter((m) => m.group === g.id).map((m) => card(m, lang, t, T)).join('')}</div>`).join('')}</section>
+        ${GROUPS.map((g) => `<h3 class="group-title">${esc(heads[g.id])}</h3><div class="card-grid n${g.items.length}">${ITEMS.filter((m) => m.group === g.id).map((m) => card(m, lang, t, T)).join('')}</div>${g.id === 'more' ? `<p class="nieto">${esc(T.nieto)}</p>` : ''}`).join('')}</section>
       <section><div class="section-head"><h2>${esc(T.fitTitle)}</h2><p>${esc(T.fitNote)}</p></div>
         <div class="fit"><p class="group-title">${esc(T.before)}</p><ol>${box(T.f0)}</ol></div>
         <div class="fit band"><p class="group-title">${esc(T.cycle)}</p><ol>${T.f.map(box).join('')}</ol><p class="fit-end">↺ ${esc(T.fitEnd)}</p></div></section>
       <section class="split"><div><p class="eyebrow">${esc(T.doKick)}</p><h2 class="big">${esc(T.doTitle)}</h2><p>${esc(T.doLead)}</p></div>
-        <ul class="does">${T.does.map(([a, b], i) => `<li><strong>${esc(a)}</strong><span>${esc(b)}</span>${i === 3 ? `<a href="#v=moodle&amp;lang=${lang}">${esc(T.moodle)} →</a>` : ''}</li>`).join('')}</ul></section>
+        <ul class="does">${T.does.map(([a, b], i) => `<li><strong>${esc(a)}</strong><span>${esc(b)}</span>${i === 3 ? `<a href="#v=teach&amp;lang=${lang}">${esc(T.moodle)} →</a>` : ''}</li>`).join('')}</ul></section>
       <section class="book-card"><div><p class="eyebrow">${esc(T.bookKick)}</p><h2 class="big" lang="es">${esc(T.bookTitle)}</h2><p class="book-sub">${esc(T.bookSub)}</p><p>${esc(T.bookText)}</p>
         <div class="hero-buttons"><a class="button" href="${BOOK}" target="_blank" rel="noopener" hreflang="es">${esc(T.readBook)} <span aria-hidden="true">↗</span></a><a class="book-ref" href="https://github.com/josemagalan/project-control-lab-book" target="_blank" rel="noopener">GitHub ↗</a></div></div></section>
       <section class="split"><div><p class="eyebrow">${esc(T.sisKick)}</p><h2 class="big">${esc(T.sisTitle)}</h2><p>${esc(T.sisLead)}</p></div>
@@ -156,7 +157,7 @@
     const T = TEXT[lang]; const g = groupOf(view); const cur = (on) => (on ? ' aria-current="page"' : '');
     if (view === 'home') {
       nav.setAttribute('aria-label', t('navModules'));
-      nav.innerHTML = `<button type="button" class="linkish" data-scroll="modules">${esc(T.navModules)}</button><a href="${BOOK}" target="_blank" rel="noopener" hreflang="es">${esc(T.navBook)} <span aria-hidden="true">↗</span></a><a href="#v=about&amp;lang=${lang}">${esc(T.navAbout)}</a>`;
+      nav.innerHTML = `<button type="button" class="linkish" data-scroll="modules">${esc(T.navModules)}</button><a href="${BOOK}" target="_blank" rel="noopener" hreflang="es">${esc(T.navBook)} <span aria-hidden="true">↗</span></a><a href="#v=teach&amp;lang=${lang}">${esc(T.navTeach)}</a><a href="#v=about&amp;lang=${lang}">${esc(T.navAbout)}</a>`;
     } else {
       nav.setAttribute('aria-label', T.groups);
       nav.innerHTML = GROUPS.map((x) => `<a class="tab" href="${esc(hashFor(x.items[0].v))}"${x === g ? ' aria-current="true"' : ''}>${esc(T[x.id])}</a>`).join('');
@@ -167,6 +168,7 @@
     const i = ITEMS.findIndex((m) => m.v === view); const m = ITEMS[i];
     sub.setAttribute('aria-label', T.inGroup); pager.setAttribute('aria-label', T.pager);
     sub.innerHTML = `<div class="subnav-list">${ITEMS.filter((x) => x.group === g.id).map((x) => `<a data-v="${x.v}" href="${esc(hashFor(x.v))}"${cur(x.v === view)}><span class="sn-n" aria-hidden="true">${x.n}</span> ${esc(t(x.nav))}</a>`).join('')}</div>${bookLink(m, T, 'book-ref')}`;
+    if (root.PCClassroom) sub.append(root.PCClassroom.tools(lang));
     const step = (x, label, cls) => (x ? `<a class="${cls}" href="${esc(hashFor(x.v))}"><span>${esc(label)}</span><strong>${cls === 'prev' ? '← ' : ''}${esc(t(x.title))}${cls === 'next' ? ' →' : ''}</strong></a>` : '<span></span>');
     pager.innerHTML = step(ITEMS[i - 1], T.prev, 'prev') + step(ITEMS[i + 1], T.next, 'next');
   }

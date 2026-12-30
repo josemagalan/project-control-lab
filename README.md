@@ -45,6 +45,7 @@ It runs entirely in the browser, with no build step and no server: open `index.h
 - **Step-by-step explanations** with every formula filled in with the project’s numbers, S-curves and duration curves drawn with D3, and a traffic light for the indices.
 - **Practice mode:** random exercises with a reproducible number and three levels; students compute the EVM, ES and EDM indicators and the tool grades each box (±1 % margin), detects errors carried over from previous answers, explains common mistakes (inverted ratios, reversed subtractions, SPI used instead of SPI(t)…), asks cost and schedule decisions, and shows hints and the step-by-step solution.
 - **Question banks for Moodle (for teachers):** generates graded questions in Moodle XML — compute the EVM, ES or EDM indicators (cloze, one numeric box per indicator, with the Practice mode margin) and interpret the results (project status from SV and CV, what TCPI says, why SPI misleads at the end of a project, cost and schedule decisions) — in three difficulty levels, one category per type and level, ready for Moodle’s random questions. Each question’s general feedback gives the solution and links to that very exercise in the tool and in Practice mode.
+- **For teachers:** a page with ten things to do in class, two 50-minute lesson outlines and common mistakes; a printable exam with up to four versions, solutions and marking scheme; a projector mode; and chart downloads (SVG and PNG).
 - **Spanish and English**, light and dark themes, usable on a phone.
 
 ## Pedagogical purpose
@@ -63,7 +64,7 @@ Requires Node.js 22 or later.
 npm test
 ```
 
-The tests check the calculation engine (worked examples solved by hand, invariants, and the time projections against an independent implementation), the example projects, the project model and its URL encoding, the practice exercise generator and grader (including number parsing in both languages), the texts in both languages, edge cases (no progress yet, budget exhausted, non-finite input) and the Moodle question generator (stored answers match the engine applied to what each statement shows, one correct option, well-formed XML, links that reproduce each exercise). They run on every push with GitHub Actions.
+The tests check the calculation engine (worked examples solved by hand, invariants, and the time projections against an independent implementation), the example projects, the project model and its URL encoding, the practice exercise generator and grader (including number parsing in both languages), the texts in both languages, edge cases (no progress yet, budget exhausted, non-finite input) and the Moodle question generator (stored answers match the engine applied to what each statement shows, one correct option, well-formed XML, links that reproduce each exercise) and the printable exam. They run on every push with GitHub Actions.
 
 ## Project structure
 
@@ -75,6 +76,9 @@ The tests check the calculation engine (worked examples solved by hand, invarian
 | `js/charts/`, `js/ui/` | D3 charts (Gantt, lines) and the shared project editor |
 | `js/narration.js`, `js/i18n.js`, `js/format.js` | Step-by-step narration; Spanish and English texts; number formatting |
 | `js/moodle.js` | Moodle question-bank generator (Moodle XML) |
+| `js/core/exam.js`, `js/modules/exam-page.js` | Printable exam |
+| `js/modules/classroom.js` | Teachers’ page, projector mode and chart downloads |
+| `js/home.js` | Home page and menus |
 | `js/about.js`, `js/app.js` | About page and footer; page controller |
 | `img/logos/`, `vendor/` | Institution logos; D3.js v7 |
 | `tests/` | Tests with `node:test` |

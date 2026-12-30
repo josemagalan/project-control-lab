@@ -9,7 +9,7 @@
   const P = window.PCProject;
   const I = window.PCI18n;
 
-  const VIEWS = ['home', 'start', 'plan', 'measure', 'data', 'evm', 'es', 'edm', 'forecast', 'path', 'decide', 'compare', 'practice', 'risk', 'adv', 'about', 'moodle'];
+  const VIEWS = ['home', 'start', 'plan', 'measure', 'data', 'evm', 'es', 'edm', 'forecast', 'path', 'decide', 'compare', 'practice', 'risk', 'adv', 'about', 'moodle', 'exam', 'teach'];
   // Módulos con estado propio en la URL (no usan el editor del proyecto). «adv» ya no está en el
   // menú: su contenido se reparte entre «forecast», «path» y «decide», pero sus enlaces siguen vivos.
   const OWN = {
@@ -22,6 +22,7 @@
     decide: { mod: () => window.PCModuleDecide, body: 'decideBody' },
     risk: { mod: () => window.PCModuleRisk, body: 'riskBody' },
     adv: { mod: () => window.PCModuleAdvanced, body: 'advBody' },
+    exam: { mod: () => window.PCModuleExam, body: 'examBody' },
   };
   const MODULES = {
     evm: { title: 'modEvmTitle', lead: 'modEvmLead', render: (c, a) => window.PCModuleEVM.render(c, a) },
@@ -73,7 +74,7 @@
 
   function hashFor(view, project = state.project, AT = state.AT) {
     const h = new URLSearchParams({ v: view, lang: state.lang });
-    if (view === 'about' || view === 'moodle') return `#${h}`;
+    if (view === 'about' || view === 'moodle' || view === 'teach') return `#${h}`;
     if (OWN[view]) {
       for (const [k, v] of Object.entries(OWN[view].mod().params())) h.set(k, v);
       return `#${h}`;
@@ -144,12 +145,14 @@
     for (const k of Object.keys(OWN)) $(`${k}View`).hidden = v !== k;
     $('aboutView').hidden = v !== 'about';
     $('moodleView').hidden = v !== 'moodle';
-    $('refs').hidden = v === 'home' || v === 'moodle';
+    $('teachView').hidden = v !== 'teach';
+    $('refs').hidden = ['home', 'moodle', 'exam', 'teach'].includes(v);
     if (v === 'home') window.PCHome.renderHome($('homeView'), { lang: state.lang, t });
     if (v === 'practice') practice.render();
     if (OWN[v]) own[v].render();
     if (v === 'about') window.PCAbout.renderAbout($('aboutBody'), state.lang);
     if (v === 'moodle') window.PCMoodlePage.render($('moodleBody'), state.lang);
+    if (v === 'teach') window.PCClassroom.renderTeach($('teachBody'), state.lang);
     window.PCAbout.renderFooter($('siteFoot'), state.lang);
     updateLinks();
     if (v !== 'compare') window.PCCompare.hide();
