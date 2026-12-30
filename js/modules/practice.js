@@ -192,7 +192,8 @@
         for (const ch of PR.CHOICES.filter((x) => x.block === b)) {
           const fs = K.el('fieldset', 'pr-choice');
           fs.append(K.el('legend', null, L[{ schedule: 'qSchedule', cost: 'qCost', decCost: 'qDecCost', decTime: 'qDecTime' }[ch.key]]));
-          if (ch.decision) fs.classList.add('pr-decision');
+          // La regla con la que se corrige va en el enunciado: es una convención y hay que conocerla antes de responder.
+          if (ch.decision) { fs.classList.add('pr-decision'); const rule = K.el('p', 'pr-rule', L[`rule_${ch.key}`]); rule.id = `pr-${ch.key}-rule`; fs.append(rule); }
           for (const o of ch.options) {
             const lab = K.el('label', 'check');
             const r = K.el('input'); r.type = 'radio'; r.name = `pr-${ch.key}`; r.value = o; r.checked = S.answers[ch.key] === o;
@@ -206,7 +207,7 @@
           if (ch.decision && rch && rch.status !== 'empty') {
             fs.append(K.el('p', 'pr-why', fill(L[`why_${ch.key}`], { tcpi: F.num(lang, m.TCPI, 3), cpi: F.num(lang, m.CPI, 3), spit: F.num(lang, m.SPIt, 3) })));
           }
-          fs.setAttribute('aria-describedby', `pr-${ch.key}-st`);
+          fs.setAttribute('aria-describedby', `${ch.decision ? `pr-${ch.key}-rule ` : ''}pr-${ch.key}-st`);
           card.append(fs);
         }
         container.append(card);

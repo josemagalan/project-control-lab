@@ -224,3 +224,15 @@ test('decisiones: la opción correcta es la de la regla de la Práctica y salen 
     assert.equal(cases.size, 3, kid);
   }
 });
+
+test('las preguntas de decisión dicen en el enunciado la regla con la que se corrigen', () => {
+  const { TEXT } = require('../js/modules/practice-text.js');
+  for (const lang of ['es', 'en']) {
+    const [gap, low, conv] = lang === 'es' ? ['0,10', '0,90', 'convención'] : ['0.10', '0.90', 'convention'];
+    const { questions } = M.generate({ lang, kinds: ['dec-cost', 'dec-time'], levels: M.LEVELS, count: 6, seed: 7 });
+    assert.ok(questions.length >= 6);
+    for (const q of questions) assert.ok(q.text.includes(conv) && (q.text.includes(gap) || q.text.includes(low)), q.text);
+    assert.ok(TEXT[lang].rule_decCost.includes(gap) && TEXT[lang].rule_decCost.includes(conv));
+    assert.ok(TEXT[lang].rule_decTime.includes(low) && TEXT[lang].rule_decTime.includes(conv));
+  }
+});

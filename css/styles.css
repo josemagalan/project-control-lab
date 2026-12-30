@@ -477,6 +477,7 @@ label.check { display: inline-flex; align-items: center; gap: 4px; font-size: 14
 .adv-n { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
 .pr-mistake { display: block; font-weight: 400; color: var(--ink); margin-top: 2px; }
 .pr-why { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.pr-rule { font-size: 14px; margin: 0 0 8px; }
 .adv-net-box { margin: 4px 0 12px; max-width: 520px; }
 .adv-net { width: 100%; height: auto; display: block; }
 .adv-net rect { fill: var(--card); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
