@@ -9,7 +9,7 @@
   const P = window.PCProject;
   const I = window.PCI18n;
 
-  const VIEWS = ['home', 'start', 'plan', 'measure', 'data', 'evm', 'es', 'edm', 'forecast', 'path', 'decide', 'compare', 'practice', 'adv', 'about', 'moodle'];
+  const VIEWS = ['home', 'start', 'plan', 'measure', 'data', 'evm', 'es', 'edm', 'forecast', 'path', 'decide', 'compare', 'practice', 'risk', 'adv', 'about', 'moodle'];
   // Módulos con estado propio en la URL (no usan el editor del proyecto). «adv» ya no está en el
   // menú: su contenido se reparte entre «forecast», «path» y «decide», pero sus enlaces siguen vivos.
   const OWN = {
@@ -20,6 +20,7 @@
     forecast: { mod: () => window.PCModuleForecast, body: 'forecastBody' },
     path: { mod: () => window.PCModulePath, body: 'pathBody' },
     decide: { mod: () => window.PCModuleDecide, body: 'decideBody' },
+    risk: { mod: () => window.PCModuleRisk, body: 'riskBody' },
     adv: { mod: () => window.PCModuleAdvanced, body: 'advBody' },
   };
   const MODULES = {

@@ -65,7 +65,7 @@ test('siglas: equivalencias castellanas solo en español', () => {
   assert.equal(I.acr('es', 'TCPI'), 'TCPI');
 });
 
-for (const file of ['lab-text', 'data-text']) test(`${file}: misma estructura en los dos idiomas y ningún texto vacío`, () => {
+for (const file of ['lab-text', 'data-text', 'risk-text']) test(`${file}: misma estructura en los dos idiomas y ningún texto vacío`, () => {
   const { TEXT } = require(`../js/modules/${file}.js`);
   const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, `${p}${k}.`) : [[p + k, v]]));
   const es = flat(TEXT.es); const en = flat(TEXT.en);

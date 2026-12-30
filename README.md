@@ -35,6 +35,7 @@ It runs entirely in the browser, with no build step and no server: open `index.h
 | Forecast | Final cost and duration depending on the assumption about the remaining work, how each forecast evolves and its error by project stage |
 | Locate the problem | The network recomputed at the status date (forecast finish, remaining float, current critical path), buffer consumption, a scenario where indices hide a delay, Lipke’s P-factor and control under uncertainty |
 | Decide | Where to spend to recover a week; a scope change handled quietly, approved with a new baseline, or hidden with a rubber baseline |
+| Control under uncertainty (advanced) | Monte Carlo runs of the plan: percentile bands of time and cost against work done, joint time–cost anomalies, chances of meeting the targets, most influential activities, and the SCoI and CCoI indices |
 | Comparison over time | All indicators and forecasts period by period for the example projects |
 | Practice | Random graded exercises |
 
@@ -84,6 +85,9 @@ The tests check the calculation engine (worked examples solved by hand, invarian
 - Jacob, D. (2003). Forecasting project schedule completion with earned value metrics. *The Measurable News*, March, 7–9.
 - Lipke, W. (2003). Schedule is different. *The Measurable News*, Summer, 31–34.
 - Lipke, W. (2004). Connecting earned value to the schedule. *The Measurable News*, Winter.
+- Pajares, J., & López-Paredes, A. (2011). An extension of the EVM analysis for project monitoring: The Cost Control Index and the Schedule Control Index. *International Journal of Project Management*, 29(5), 615–621.
+- Acebes, F., Pajares, J., Galán, J. M., & López-Paredes, A. (2014). A new approach for project control under uncertainty. Going back to the basics. *International Journal of Project Management*, 32(3), 423–434.
+- Acebes, F., Pereda, M., Poza, D. J., Pajares, J., & Galán, J. M. (2015). Stochastic earned value analysis using Monte Carlo simulation and statistical learning techniques. *International Journal of Project Management*, 33(7), 1597–1609.
 - Vandevoorde, S., & Vanhoucke, M. (2006). A comparison of different project duration forecasting methods using earned value metrics. *International Journal of Project Management*, 24(4), 289–302.
 - Khamooshi, H., & Golafshani, H. (2014). EDM: Earned Duration Management, a new approach to schedule performance management and measurement. *International Journal of Project Management*, 32(6), 1019–1041.
 - Project Management Institute (2019). *The Standard for Earned Value Management*. PMI.
